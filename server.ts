@@ -454,11 +454,9 @@ app.use(
     setHeaders: (res, filePath) => {
       if (
         filePath.endsWith('.html') ||
-        filePath.endsWith('sitemap.xsl') ||
-        filePath.endsWith('sitemap.xml') ||
-        filePath.endsWith('Admin-BX7rgF67.js') ||
-        filePath.endsWith('index-DP5kDbpI.js') ||
-        filePath.endsWith('responsive-fix.css')
+        filePath.endsWith('.js') ||
+        filePath.endsWith('.css') ||
+        filePath.endsWith('.xml')
       ) {
         res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
       }

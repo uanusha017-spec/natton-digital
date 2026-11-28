@@ -303,6 +303,7 @@ const SECTION_TO_MODULE: Record<string, string> = {
 };
 
 publicRouter.get('/public/content/:section', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
   const mod = SECTION_TO_MODULE[req.params.section];
   if (!mod) {
     res.json({ rows: [], total: 0 });
@@ -330,6 +331,7 @@ publicRouter.get('/public/content/:section', (req, res) => {
 publicRouter.use('/public/blog', requireCsrfHeader);
 
 publicRouter.get('/public/blog/posts', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
   const page = Math.max(1, Number(req.query.page) || 1);
   const size = Math.min(50, Math.max(1, Number(req.query.size) || 12));
   const q = String(req.query.q || '').trim().toLowerCase();

@@ -1037,7 +1037,9 @@ body {
 .reference-homepage .home-site .nh-nav-panel > .nh-nav-all,
 .home-site .nh-nav-panel > .nh-nav-all,
 .reference-homepage .home-site .nh-nav-swatch,
-.home-site .nh-nav-swatch {
+.home-site .nh-nav-swatch,
+.reference-homepage .home-site .nh-nav-resource-copy > small,
+.home-site .nh-nav-resource-copy > small {
   display: none !important;
 }
 
@@ -1089,4 +1091,402 @@ body {
   padding: 6px 8px;
   margin: -6px -8px -6px auto;
 }
+
+/* ==========================================================================
+   Solutions Subpage Heroes — Full-bleed homepage-style visual banner
+   (replaces embedded videos on GrowthOS, BusinessOS, AgenticOS, AI Marketing)
+   ========================================================================== */
+.reference-public .home-site .page-shell.solution-refresh .sx-image-hero .sx-image-stage,
+.home-site .page-shell.solution-refresh .sx-image-hero .sx-image-stage {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  min-height: clamp(480px, 68vh, 660px) !important;
+  overflow: hidden !important;
+  isolation: isolate !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.reference-public .home-site .page-shell.solution-refresh .sx-image-hero .sx-solution-hero-media,
+.home-site .page-shell.solution-refresh .sx-image-hero .sx-solution-hero-media {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  z-index: 0 !important;
+  overflow: hidden !important;
+}
+
+.reference-public .home-site .page-shell.solution-refresh .sx-image-hero .sx-solution-hero-media::after,
+.home-site .page-shell.solution-refresh .sx-image-hero .sx-solution-hero-media::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 1 !important;
+  background: linear-gradient(
+    90deg,
+    rgba(6, 20, 48, 0.94) 0%,
+    rgba(6, 20, 48, 0.85) 38%,
+    rgba(6, 20, 48, 0.46) 66%,
+    rgba(6, 20, 48, 0.14) 100%
+  ) !important;
+}
+
+.reference-public .home-site .page-shell.solution-refresh .sx-image-hero .sx-solution-hero-image,
+.home-site .page-shell.solution-refresh .sx-image-hero .sx-solution-hero-image {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: right center !important;
+  display: block !important;
+}
+
+.reference-public .home-site .page-shell.solution-refresh .sx-image-hero .sx-film-copy-shell,
+.home-site .page-shell.solution-refresh .sx-image-hero .sx-film-copy-shell {
+  position: relative !important;
+  z-index: 3 !important;
+  pointer-events: auto !important;
+  padding-block: clamp(44px, 5.5vw, 76px) !important;
+}
+
+.reference-public .home-site .page-shell.solution-refresh .sx-image-hero .sx-hero-copy,
+.home-site .page-shell.solution-refresh .sx-image-hero .sx-hero-copy {
+  max-width: 620px !important;
+  text-align: left !important;
+}
+
+.reference-public .home-site .page-shell.solution-refresh .sx-image-hero .sx-hero-copy h1,
+.home-site .page-shell.solution-refresh .sx-image-hero .sx-hero-copy h1 {
+  color: #ffffff !important;
+  font-size: clamp(2rem, 3.8vw, 3.35rem) !important;
+  line-height: 1.1 !important;
+  letter-spacing: -0.025em !important;
+  text-align: left !important;
+  margin: 0 0 20px 0 !important;
+}
+
+.reference-public .home-site .page-shell.solution-refresh .sx-image-hero .sx-hero-copy .hero-h1-label,
+.home-site .page-shell.solution-refresh .sx-image-hero .sx-hero-copy .hero-h1-label {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  width: fit-content !important;
+  padding: 6px 14px !important;
+  margin: 0 0 18px 0 !important;
+  border-radius: 999px !important;
+  background: #ffffff !important;
+  color: var(--nd-button-background, #146577) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  text-align: left !important;
+}
+
+.reference-public .home-site .page-shell.solution-refresh .sx-image-hero .sx-hero-bottom,
+.home-site .page-shell.solution-refresh .sx-image-hero .sx-hero-bottom {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 24px !important;
+}
+
+.reference-public .home-site .page-shell.solution-refresh .sx-image-hero .hero-description,
+.home-site .page-shell.solution-refresh .sx-image-hero .hero-description {
+  color: rgba(255, 255, 255, 0.88) !important;
+  max-width: 56ch !important;
+  margin: 0 !important;
+}
+
+.reference-public .home-site .page-shell.solution-refresh .sx-image-hero .hero-cues,
+.home-site .page-shell.solution-refresh .sx-image-hero .hero-cues {
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+
+.reference-public .home-site .page-shell.solution-refresh .sx-image-hero .hero-cues li,
+.home-site .page-shell.solution-refresh .sx-image-hero .hero-cues li {
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+
+@media (max-width: 760px) {
+  .reference-public .home-site .page-shell.solution-refresh .sx-image-hero .sx-image-stage,
+  .home-site .page-shell.solution-refresh .sx-image-hero .sx-image-stage {
+    min-height: 440px !important;
+  }
+
+  .reference-public .home-site .page-shell.solution-refresh .sx-image-hero .sx-solution-hero-media::after,
+  .home-site .page-shell.solution-refresh .sx-image-hero .sx-solution-hero-media::after {
+    background: linear-gradient(
+      180deg,
+      rgba(6, 20, 48, 0.82) 0%,
+      rgba(6, 20, 48, 0.9) 65%,
+      rgba(6, 20, 48, 0.95) 100%
+    ) !important;
+  }
+}
+
+/* ==========================================================================
+   Unified H1 Title Alignment Across All Pages
+   Overrides conflicting global center/auto-margin H1 rules so every page's H1
+   aligns cleanly flush-left with its eyebrow, description, and CTAs.
+   ========================================================================== */
+:where(.reference-homepage) .home-site .page-shell h1,
+.reference-homepage .home-site .page-shell h1,
+.reference-public .home-site .page-shell h1,
+.home-site .page-shell h1,
+.natton-public-site .site-main h1,
+.natton-public-site .home-site .hero-container h1,
+.home-site .resource-site .resource-hero h1,
+.home-site .natton-solutions h1,
+.home-site .service-page h1,
+.home-site .ng-hero h1 {
+  text-align: left !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  text-wrap: pretty !important;
+  letter-spacing: -0.028em !important;
+}
+
+/* Stack eyebrow/pill labels inside H1 cleanly above the heading text */
+.home-site h1 > .hero-h1-label,
+.home-site h1 > .ex-eyebrow,
+.home-site h1 > .crm-eyebrow,
+.home-site h1 > .eyebrow,
+.page-shell h1 > .hero-h1-label,
+.page-shell h1 > .ex-eyebrow,
+.page-shell h1 > .crm-eyebrow,
+.page-shell h1 > .eyebrow {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  width: fit-content !important;
+  max-width: 100% !important;
+  text-align: left !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  margin-top: 0 !important;
+  margin-bottom: 18px !important;
+  letter-spacing: 0.1em !important;
+}
+
+.reference-public .home-site .resource-site .resource-hero h1,
+.home-site .resource-site .resource-hero h1 {
+  margin: 20px 0 24px 0 !important;
+}
+
+.reference-public .home-site .page-shell .growth-hero .hero-h1-label,
+.home-site .page-shell .growth-hero .hero-h1-label {
+  justify-content: flex-start !important;
+  text-align: left !important;
+}
+
+.reference-homepage .home-site .hero-container .hero-title-hook,
+.home-site .hero-container .hero-title-hook {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  text-align: left !important;
+}
+
+/* Preserve centered alignment only for standalone 404 / empty-state pages */
+.natton-public-site .max-w-xl.text-center > h1,
+.natton-public-site .service-detail.text-center > h1 {
+  text-align: center !important;
+  margin-inline: auto !important;
+}
+
+@media (max-width: 760px) {
+  .home-site .page-shell h1,
+  .natton-public-site .site-main h1 {
+    line-height: 1.14 !important;
+    overflow-wrap: break-word !important;
+  }
+
+  .home-site h1 > .hero-h1-label,
+  .home-site h1 > .ex-eyebrow,
+  .home-site h1 > .crm-eyebrow,
+  .home-site h1 > .eyebrow {
+    margin-bottom: 14px !important;
+  }
+}
+
+/* ==========================================================================
+   Remove "THE WORK, CONNECTED" marquee section across Solutions pages
+   ========================================================================== */
+.sx-marquee,
+section.sx-marquee {
+  display: none !important;
+}
+
+/* ==========================================================================
+   Services Subpages & Quiet Buttons — Proper symmetric padding & center-align
+   Fixes .button-quiet `padding-inline: 0` that pushed text to the left edge.
+   ========================================================================== */
+.reference-public .page-shell .button,
+.reference-public .page-shell .button-quiet,
+.reference-public .page-shell .hero-actions .button,
+.reference-public .page-shell .hero-actions .button-quiet,
+.reference-public .page-shell.service-page .button,
+.reference-public .page-shell.service-page .button-primary,
+.reference-public .page-shell.service-page .button-quiet,
+.reference-public .page-shell.service-page .hero-actions .button,
+.reference-public .page-shell.service-page .hero-actions .button-quiet,
+.reference-public .page-shell.service-page .service-closing-panel .button,
+.home-site .page-shell .button-quiet,
+.home-site .service-page .button,
+.home-site .service-page .button-primary,
+.home-site .service-page .button-quiet,
+.home-site .service-page .hero-actions .button,
+.home-site .service-page .hero-actions .button-quiet,
+.home-site .service-page .service-closing-panel .button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  gap: 12px !important;
+  padding: 14px 26px !important;
+  padding-inline: 26px !important;
+  min-height: 50px !important;
+  line-height: 1.3 !important;
+  box-sizing: border-box !important;
+  box-shadow: none !important;
+}
+
+.reference-public .page-shell.service-page .button > svg,
+.home-site .service-page .button > svg,
+.home-site .page-shell .button-quiet > svg {
+  flex-shrink: 0 !important;
+  margin: 0 !important;
+}
+
+@layer public-button-style {
+  .natton-public-site .page-shell .button-quiet,
+  .natton-public-site .page-shell .hero-actions .button-quiet,
+  .natton-public-site .service-page :is(.button, .button-primary, .button-quiet),
+  .natton-public-site .service-page .hero-actions :is(.button, .button-primary, .button-quiet),
+  .natton-public-site .service-page .service-closing-panel :is(.button, .button-primary, .button-quiet) {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    padding: 14px 26px !important;
+    padding-inline: 26px !important;
+    gap: 12px !important;
+    min-height: 50px !important;
+  }
+}
+
+@media (max-width: 680px) {
+  .reference-public .page-shell.service-page .hero-actions .button,
+  .home-site .service-page .hero-actions .button {
+    padding: 13px 20px !important;
+    padding-inline: 20px !important;
+  }
+}
+
+/* ==========================================================================
+   Services Pages — Light & Dark Mode Text Visibility Fix
+   Overrides @layer public-button-style's forced `color: #fff !important` and
+   `color: inherit !important` on card-like <button> elements (.wd-step-card
+   and .service-process-grid > li > button) inside the same cascade layer so
+   text is crisp and legible in both Light Mode and Dark Mode across all 12
+   Services subpages.
+   ========================================================================== */
+@layer public-button-style {
+  .natton-public-site .service-page .wd-step-card:not(:disabled),
+  .natton-public-site .service-page .wd-step-card:not(:disabled):hover,
+  .natton-public-site .service-page .wd-step-card:not(:disabled):focus-visible,
+  .natton-public-site .service-page .wd-step-card:not(:disabled)[aria-pressed="true"],
+  .natton-public-site .service-page .wd-step-card:not(:disabled)[aria-selected="true"],
+  .natton-public-site .service-page .wd-step-card:not(:disabled).is-selected,
+  .natton-public-site .service-page .service-process-grid > li > button:not(:disabled),
+  .natton-public-site .service-page .service-process-grid > li > button:not(:disabled):hover,
+  .natton-public-site .service-page .service-process-grid > li > button:not(:disabled):focus-visible,
+  .natton-public-site .service-page .service-process-grid > li > button:not(:disabled)[aria-pressed="true"],
+  .natton-public-site .service-page .service-process-grid > li > button:not(:disabled)[aria-selected="true"],
+  .natton-public-site .service-page .service-process-grid > li.stage-active > button:not(:disabled),
+  .natton-public-site .service-page .wd-step-list > li[data-wd-current="true"] > .wd-step-card:not(:disabled) {
+    background: var(--nd-surface) !important;
+    border: 1px solid var(--nd-divider) !important;
+    border-radius: 20px !important;
+    color: var(--nd-heading) !important;
+    text-align: left !important;
+  }
+
+  .natton-public-site .service-page .wd-step-card:not(:disabled):is(:hover, :focus-visible),
+  .natton-public-site .service-page .service-process-grid > li > button:not(:disabled):is(:hover, :focus-visible) {
+    border-color: var(--nd-action) !important;
+  }
+
+  .natton-public-site .service-page :is(.wd-step-card, .service-process-grid > li > button):not(:disabled) :is(svg, span, strong, small) {
+    color: inherit !important;
+  }
+
+  .natton-public-site .service-page :is(.wd-step-card, .service-process-grid > li > button):not(:disabled) :is(.service-step-top, .service-step-number, .wd-step-label) {
+    color: var(--nd-body) !important;
+  }
+
+  .natton-public-site .service-page :is(.wd-step-card, .service-process-grid > li > button):not(:disabled) :is(.service-step-copy, h3, .wd-step-copy, .wd-step-copy h3) {
+    color: var(--nd-heading) !important;
+  }
+
+  .natton-public-site .service-page :is(.wd-step-card, .service-process-grid > li > button):not(:disabled) .nd-process-art-caption {
+    color: var(--nd-body) !important;
+    background: var(--nd-surface) !important;
+    opacity: 1 !important;
+  }
+
+  .natton-public-site .service-page :is(.wd-step-card, .service-process-grid > li > button):not(:disabled) :is(.nd-review-cues, .nd-review-cues > span) {
+    color: var(--nd-heading) !important;
+  }
+
+  .natton-public-site .service-page :is(.wd-step-card, .service-process-grid > li > button):not(:disabled) .svc-art :is(span, small) {
+    color: var(--nd-body) !important;
+  }
+
+  .natton-public-site .service-page :is(.wd-step-card, .service-process-grid > li > button):not(:disabled) .svc-art :is(strong, b) {
+    color: var(--nd-heading) !important;
+  }
+
+  .natton-public-site .service-page :is(.wd-step-card, .service-process-grid > li > button):not(:disabled) .svc-art :is(.sv-ad, .sv-editorial-cover) :is(span, strong, small) {
+    color: #fffaf3 !important;
+  }
+}
+
+/* Unlayered Light & Dark Mode text-contrast safeguards across all Services pages
+   (covers <article class="wd-step-card"> on Website Development and all cards/sections) */
+.natton-public-site .reference-public .service-page .wd-step-card,
+.home-site .service-page .wd-step-card {
+  background: var(--nd-surface) !important;
+  border-color: var(--nd-divider) !important;
+  border-radius: 20px !important;
+  color: var(--nd-heading) !important;
+}
+
+.natton-public-site .reference-public .service-page .wd-step-card :is(.service-step-copy, h3, .wd-step-copy h3),
+.natton-public-site .reference-public .service-page .wd-step-list > li[data-wd-current="true"] .wd-step-card :is(.service-step-copy, h3, .wd-step-copy h3),
+.home-site .service-page .wd-step-card :is(.service-step-copy, h3, .wd-step-copy h3) {
+  color: var(--nd-heading) !important;
+}
+
+.natton-public-site .reference-public .service-page .wd-step-card :is(.service-step-top, .service-step-number, .wd-step-label, .nd-process-art-caption),
+.home-site .service-page .wd-step-card :is(.service-step-top, .service-step-number, .wd-step-label, .nd-process-art-caption) {
+  color: var(--nd-body) !important;
+}
+
+.natton-public-site .reference-public .service-page .wd-step-card :is(.nd-review-cues, .nd-review-cues > span),
+.home-site .service-page .wd-step-card :is(.nd-review-cues, .nd-review-cues > span) {
+  color: var(--nd-heading) !important;
+}
+
+.natton-public-site .reference-public .service-page .human-hero-copy h1,
+.natton-public-site .reference-public .service-page .service-section-title h2,
+.natton-public-site .reference-public .service-page :is(.service-glass-card, .wd-depth-card, .wd-fold-card, .wd-platform-card, .service-closing-panel) :is(h2, h3, h4),
+.natton-public-site .reference-public .service-page .service-faq-list details > summary {
+  color: var(--nd-heading) !important;
+}
+
+.natton-public-site .reference-public .service-page :is(.service-hero-description, .service-section-title > p, .service-glass-card p, .wd-depth-card p, .wd-fold-body p, .wd-platform-card p, .service-closing-panel p, .service-faq-list details > p) {
+  color: var(--nd-body) !important;
+}
+
+
 
