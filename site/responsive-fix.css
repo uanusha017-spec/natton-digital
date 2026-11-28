@@ -1008,6 +1008,85 @@ body {
   }
 }
 
+/* ==========================================================================
+   Footer Social Media Links — Reliable click targets & external link styling
+   ========================================================================== */
+.reference-homepage .nh-footer-social a,
+.home-site .nh-footer-social a {
+  position: relative !important;
+  z-index: 2 !important;
+  pointer-events: auto !important;
+  cursor: pointer !important;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
 
+.reference-homepage .nh-footer-social a:hover,
+.home-site .nh-footer-social a:hover {
+  transform: translateY(-2px);
+}
 
+.reference-homepage .nh-footer-social a > span,
+.home-site .nh-footer-social a > span {
+  pointer-events: none !important;
+}
+
+/* ==========================================================================
+   Navbar — Direct parent links (Services, Products, Solutions, Industries,
+   Resources), remove "View all ..." buttons, and remove submenu bullet dots
+   ========================================================================== */
+.reference-homepage .home-site .nh-nav-panel > .nh-nav-all,
+.home-site .nh-nav-panel > .nh-nav-all,
+.reference-homepage .home-site .nh-nav-swatch,
+.home-site .nh-nav-swatch {
+  display: none !important;
+}
+
+.reference-homepage .home-site .nh-nav-group > summary > a.nh-nav-parent-link,
+.home-site .nh-nav-group > summary > a.nh-nav-parent-link {
+  color: inherit !important;
+  text-decoration: none !important;
+  font: inherit !important;
+  line-height: inherit !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  min-height: 0 !important;
+  cursor: pointer !important;
+}
+
+.reference-homepage .home-site .nh-nav-group > summary > a.nh-nav-parent-link:hover,
+.home-site .nh-nav-group > summary > a.nh-nav-parent-link:hover {
+  color: var(--nd-link) !important;
+}
+
+.reference-homepage .home-site .nh-nav-group > summary > .nh-nav-caret,
+.home-site .nh-nav-group > summary > .nh-nav-caret {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease;
+}
+
+.reference-homepage .home-site .nh-nav-group[open] > summary > .nh-nav-caret,
+.home-site .nh-nav-group[open] > summary > .nh-nav-caret {
+  transform: rotate(180deg);
+}
+
+/* Prevent hover gap between desktop nav trigger and dropdown panel */
+@media (min-width: 861px) {
+  .reference-homepage .home-site .nh-nav-group > .nh-nav-panel,
+  .home-site .nh-nav-group > .nh-nav-panel {
+    top: 100% !important;
+  }
+}
+
+/* Comfortable mobile tap target for chevron while keeping text link direct */
+.reference-homepage .home-site .nh-mobile-menu > nav > .nh-nav-group > summary > .nh-nav-caret,
+.home-site .nh-mobile-menu > nav > .nh-nav-group > summary > .nh-nav-caret {
+  padding: 6px 8px;
+  margin: -6px -8px -6px auto;
+}
 

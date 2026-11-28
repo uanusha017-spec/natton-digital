@@ -375,9 +375,8 @@ export async function handleChatQuestion(params: {
   if (/\b(pricing|price|cost|packages|plans|quote|quotation|rates|fees)\b/i.test(lower)) {
     return {
       answer:
-        'Pricing depends on the scope, channels and systems involved. We share a clear written scope and separate any third-party subscriptions or ad spend before work begins.\n\nYou can review our packages or request a consultation for an accurate estimate.',
+        'Pricing depends on the scope, channels and systems involved. We share a clear written scope and separate any third-party subscriptions or ad spend before work begins.\n\nYou can request a consultation on our Contact page for an accurate estimate.',
       sources: [
-        { path: '/pricing', title: 'Pricing & Packages' },
         { path: '/contact', title: 'Contact Natton Digital' },
       ],
     };
