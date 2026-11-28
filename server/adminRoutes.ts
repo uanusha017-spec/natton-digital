@@ -688,34 +688,42 @@ adminRouter.get('/growth-tools/methods', requireModulePerm('free-tools', 'read')
 adminRouter.get('/growth-tools/analytics', requireModulePerm('free-tools', 'read'), (req: AdminRequest, res) => {
   const from = String(req.query.from || '').trim();
   const to = String(req.query.to || '').trim();
+  const explicitDates = String(req.query.explicit || '') === '1';
   const tool = String(req.query.tool || '').trim();
+  const serverToday = nowIso().slice(0, 10);
 
-  const clauses: string[] = [];
-  const params: unknown[] = [];
-  if (from) {
-    clauses.push(`substr(created_at, 1, 10) >= ?`);
-    params.push(from);
-  }
-  if (to) {
-    clauses.push(`substr(created_at, 1, 10) <= ?`);
-    params.push(to);
-  }
-  if (tool) {
-    clauses.push(`tool_id = ?`);
-    params.push(tool);
-  }
-  const where = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
+  const runSubQuery = (applyDates: boolean) => {
+    const clauses: string[] = [];
+    const params: unknown[] = [];
+    if (applyDates && from) {
+      clauses.push(`substr(created_at, 1, 10) >= ?`);
+      params.push(from);
+    }
+    if (applyDates && to) {
+      clauses.push(`substr(created_at, 1, 10) <= ?`);
+      params.push(to);
+    }
+    if (tool) {
+      clauses.push(`tool_id = ?`);
+      params.push(tool);
+    }
+    const where = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
+    return db
+      .prepare(`SELECT id, tool_id, status, error_code, device, created_at FROM growth_submissions ${where} ORDER BY created_at DESC`)
+      .all(...params) as Array<{
+      id: string;
+      tool_id: string;
+      status: string;
+      error_code: string | null;
+      device: string;
+      created_at: string;
+    }>;
+  };
 
-  const allSubs = db
-    .prepare(`SELECT id, tool_id, status, error_code, device, created_at FROM growth_submissions ${where} ORDER BY created_at DESC`)
-    .all(...params) as Array<{
-    id: string;
-    tool_id: string;
-    status: string;
-    error_code: string | null;
-    device: string;
-    created_at: string;
-  }>;
+  let allSubs = runSubQuery(true);
+  if (!explicitDates && allSubs.length === 0 && to && to < serverToday) {
+    allSubs = runSubQuery(false);
+  }
 
   const allTools = listGrowthTools(true);
   const totalTools = allTools.length;
@@ -792,39 +800,49 @@ adminRouter.get('/growth-tools/analytics/export', requireModulePerm('free-tools'
 adminRouter.get('/growth-tools/submissions', requireModulePerm('free-tools', 'read'), (req: AdminRequest, res) => {
   const from = String(req.query.from || '').trim();
   const to = String(req.query.to || '').trim();
+  const explicitDates = String(req.query.explicit || '') === '1';
   const tool = String(req.query.tool || '').trim();
   const status = String(req.query.status || '').trim();
   const q = String(req.query.q || '').trim().toLowerCase();
   const page = Math.max(1, Number(req.query.page) || 1);
   const size = 12;
+  const serverToday = nowIso().slice(0, 10);
 
-  const clauses: string[] = [];
-  const params: unknown[] = [];
-  if (from) {
-    clauses.push(`substr(created_at, 1, 10) >= ?`);
-    params.push(from);
+  const buildFilter = (applyDates: boolean) => {
+    const clauses: string[] = [];
+    const params: unknown[] = [];
+    if (applyDates && from) {
+      clauses.push(`substr(created_at, 1, 10) >= ?`);
+      params.push(from);
+    }
+    if (applyDates && to) {
+      clauses.push(`substr(created_at, 1, 10) <= ?`);
+      params.push(to);
+    }
+    if (tool) {
+      clauses.push(`tool_id = ?`);
+      params.push(tool);
+    }
+    if (status) {
+      clauses.push(`status = ?`);
+      params.push(status);
+    }
+    if (q) {
+      clauses.push(`(LOWER(id) LIKE ? OR LOWER(tool_id) LIKE ? OR LOWER(inputs_json) LIKE ?)`);
+      params.push(`%${q}%`, `%${q}%`, `%${q}%`);
+    }
+    return { where: clauses.length ? `WHERE ${clauses.join(' AND ')}` : '', params };
+  };
+
+  let filter = buildFilter(true);
+  let total = (db.prepare(`SELECT COUNT(*) as cnt FROM growth_submissions ${filter.where}`).get(...filter.params) as { cnt: number }).cnt;
+  if (!explicitDates && total === 0 && to && to < serverToday) {
+    filter = buildFilter(false);
+    total = (db.prepare(`SELECT COUNT(*) as cnt FROM growth_submissions ${filter.where}`).get(...filter.params) as { cnt: number }).cnt;
   }
-  if (to) {
-    clauses.push(`substr(created_at, 1, 10) <= ?`);
-    params.push(to);
-  }
-  if (tool) {
-    clauses.push(`tool_id = ?`);
-    params.push(tool);
-  }
-  if (status) {
-    clauses.push(`status = ?`);
-    params.push(status);
-  }
-  if (q) {
-    clauses.push(`(LOWER(id) LIKE ? OR LOWER(tool_id) LIKE ?)`);
-    params.push(`%${q}%`, `%${q}%`);
-  }
-  const where = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
-  const total = (db.prepare(`SELECT COUNT(*) as cnt FROM growth_submissions ${where}`).get(...params) as { cnt: number }).cnt;
   const rows = db
-    .prepare(`SELECT * FROM growth_submissions ${where} ORDER BY created_at DESC LIMIT ? OFFSET ?`)
-    .all(...params, size, (page - 1) * size) as Array<Record<string, unknown>>;
+    .prepare(`SELECT * FROM growth_submissions ${filter.where} ORDER BY created_at DESC LIMIT ? OFFSET ?`)
+    .all(...filter.params, size, (page - 1) * size) as Array<Record<string, unknown>>;
 
   const canReadLeads = hasPermission(req.adminUser!.role, 'leads', 'read');
   const enriched = rows.map((r) => {
@@ -1372,7 +1390,15 @@ adminRouter.delete('/:module/:id', (req: AdminRequest, res) => {
     res.status(404).json({ error: 'Record not found.' });
     return;
   }
-  db.prepare(`UPDATE records SET deleted_at = ?, updated_at = ? WHERE id = ?`).run(nowIso(), nowIso(), existing.id);
-  logAudit(mod, 'record_deleted', req.adminUser!.id, existing.id, { title: existing.title });
-  res.json({ ok: true, id: existing.id });
+  const permanentDelete = db.transaction(() => {
+    db.prepare(`DELETE FROM records WHERE id = ? AND module = ?`).run(existing.id, mod);
+    db.prepare(`DELETE FROM record_revisions WHERE record_id = ?`).run(existing.id);
+    if (mod === 'blog') {
+      db.prepare(`DELETE FROM blog_comments WHERE post_slug = ? OR post_slug = ?`).run(existing.slug, existing.id);
+      db.prepare(`INSERT OR REPLACE INTO app_meta (key, value) VALUES ('blog_initial_seeded', '1')`).run();
+    }
+  });
+  permanentDelete();
+  logAudit(mod, 'record_deleted', req.adminUser!.id, existing.id, { title: existing.title, slug: existing.slug, permanent: true });
+  res.json({ ok: true, id: existing.id, permanent: true });
 });

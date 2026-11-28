@@ -535,19 +535,48 @@ publicRouter.get('/tools', (_req, res) => {
   res.json({ tools: listGrowthTools(false) });
 });
 
-publicRouter.post('/tools/website-grader/analyze', async (req, res) => {
+function persistFailedToolSubmission(
+  toolId: string,
+  requestId: string | undefined,
+  inputs: Record<string, unknown>,
+  errorMessage: string,
+  ua?: string,
+) {
   try {
-    const url = String(req.body?.url || req.body?.inputs?.url || '');
+    const ts = nowIso();
+    const subId = newId();
+    const reqId = requestId && requestId.trim() ? `${requestId.trim()}-err-${subId.slice(0, 6)}` : newId();
+    db.prepare(
+      `INSERT INTO growth_submissions (id, request_id, tool_id, status, inputs_json, result_json, error_code, device, created_at)
+       VALUES (?, ?, ?, 'failed', ?, NULL, ?, ?, ?)`,
+    ).run(subId, reqId, toolId, JSON.stringify(inputs || {}), errorMessage.slice(0, 240), detectDevice(ua), ts);
+  } catch {
+    // Best-effort failure logging
+  }
+}
+
+publicRouter.post('/tools/website-grader/analyze', async (req, res) => {
+  const url = String(req.body?.url || req.body?.inputs?.url || '');
+  try {
     const result = await analyzePublicWebsite(url);
-    res.json({ result });
+    const saved = persistToolSubmission(
+      'website_grader',
+      req.body?.requestId,
+      { url },
+      result as Record<string, unknown>,
+      req.headers['user-agent'],
+    );
+    res.json(saved);
   } catch (err) {
-    res.status(400).json({ error: err instanceof Error ? err.message : 'Unable to inspect that URL.' });
+    const message = err instanceof Error ? err.message : 'Unable to inspect that URL.';
+    persistFailedToolSubmission('website_grader', req.body?.requestId, { url }, message, req.headers['user-agent']);
+    res.status(400).json({ error: message });
   }
 });
 
 publicRouter.post('/tools/website-grader/lighthouse', async (req, res) => {
+  const inputs = (req.body?.inputs && typeof req.body.inputs === 'object' ? req.body.inputs : req.body) || {};
   try {
-    const inputs = (req.body?.inputs && typeof req.body.inputs === 'object' ? req.body.inputs : req.body) || {};
     const resultPayload = await runWebsiteGrader(inputs);
     const saved = persistToolSubmission(
       'website_grader',
@@ -558,13 +587,15 @@ publicRouter.post('/tools/website-grader/lighthouse', async (req, res) => {
     );
     res.json(saved);
   } catch (err) {
-    res.status(400).json({ error: err instanceof Error ? err.message : 'Unable to grade that website.' });
+    const message = err instanceof Error ? err.message : 'Unable to grade that website.';
+    persistFailedToolSubmission('website_grader', req.body?.requestId, inputs, message, req.headers['user-agent']);
+    res.status(400).json({ error: message });
   }
 });
 
 publicRouter.post('/tools/seo-aeo-audit/analyze', async (req, res) => {
+  const inputs = (req.body?.inputs && typeof req.body.inputs === 'object' ? req.body.inputs : req.body) || {};
   try {
-    const inputs = (req.body?.inputs && typeof req.body.inputs === 'object' ? req.body.inputs : req.body) || {};
     const resultPayload = await runSeoAeoAudit(inputs);
     const saved = persistToolSubmission(
       'seo_aeo_audit',
@@ -575,7 +606,9 @@ publicRouter.post('/tools/seo-aeo-audit/analyze', async (req, res) => {
     );
     res.json(saved);
   } catch (err) {
-    res.status(400).json({ error: err instanceof Error ? err.message : 'Unable to audit that website.' });
+    const message = err instanceof Error ? err.message : 'Unable to audit that website.';
+    persistFailedToolSubmission('seo_aeo_audit', req.body?.requestId, inputs, message, req.headers['user-agent']);
+    res.status(400).json({ error: message });
   }
 });
 
@@ -589,6 +622,35 @@ publicRouter.post('/tools/seo-aeo-audit/batch', async (req, res) => {
   }
 });
 
+publicRouter.post('/tools/seo-aeo-audit/sync', (req, res) => {
+  try {
+    const submissionId = String(req.body?.submissionId || '').trim();
+    const result = req.body?.result;
+    if (!submissionId || !result || typeof result !== 'object') {
+      res.status(400).json({ error: 'Missing submissionId or result.' });
+      return;
+    }
+    const existing = db
+      .prepare(`SELECT id, tool_id FROM growth_submissions WHERE id = ? AND tool_id = 'seo_aeo_audit'`)
+      .get(submissionId) as { id: string; tool_id: string } | undefined;
+    if (!existing) {
+      res.status(404).json({ error: 'Audit submission not found.' });
+      return;
+    }
+    const ts = nowIso();
+    db.prepare(`UPDATE growth_submissions SET result_json = ? WHERE id = ?`).run(JSON.stringify(result), submissionId);
+    const pdfBase64 = buildReportPdfBase64(TOOL_MAP.seo_aeo_audit?.title || 'SEO + AEO Audit', result as Record<string, unknown>);
+    db.prepare(`UPDATE growth_reports SET pdf_base64 = ?, updated_at = ? WHERE submission_id = ?`).run(
+      pdfBase64,
+      ts,
+      submissionId,
+    );
+    res.json({ ok: true, submissionId });
+  } catch (err) {
+    res.status(400).json({ error: err instanceof Error ? err.message : 'Unable to sync audit result.' });
+  }
+});
+
 publicRouter.post('/tools/:id/run', async (req, res) => {
   const toolId = req.params.id;
   const toolRow = db.prepare(`SELECT * FROM growth_tools WHERE id = ?`).get(toolId) as Record<string, unknown> | undefined;
@@ -596,9 +658,9 @@ publicRouter.post('/tools/:id/run', async (req, res) => {
     res.status(404).json({ error: 'This tool is currently unavailable.' });
     return;
   }
+  const inputs = (req.body?.inputs && typeof req.body.inputs === 'object' ? req.body.inputs : req.body) || {};
   try {
     const config = JSON.parse(String(toolRow.config_json || '{}'));
-    const inputs = (req.body?.inputs && typeof req.body.inputs === 'object' ? req.body.inputs : req.body) || {};
     let result: Record<string, unknown>;
     if (toolId === 'website_grader') {
       result = await runWebsiteGrader(inputs);
@@ -610,7 +672,9 @@ publicRouter.post('/tools/:id/run', async (req, res) => {
     const saved = persistToolSubmission(toolId, req.body?.requestId, inputs, result, req.headers['user-agent']);
     res.status(201).json(saved);
   } catch (err) {
-    res.status(400).json({ error: err instanceof Error ? err.message : 'Calculation failed.' });
+    const message = err instanceof Error ? err.message : 'Calculation failed.';
+    persistFailedToolSubmission(toolId, req.body?.requestId, inputs, message, req.headers['user-agent']);
+    res.status(400).json({ error: message });
   }
 });
 

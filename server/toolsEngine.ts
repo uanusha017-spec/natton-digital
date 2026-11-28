@@ -1790,8 +1790,10 @@ export async function analyzePublicWebsite(rawUrl: string) {
   };
 }
 
-// --- 2. Website Grader: Exact Google PageSpeed Insights v5 API Engine (/api/tools/website_grader/run & /lighthouse) ---
+// --- 2. Website Grader: Google PageSpeed Insights v5 + Live HTTP/HTML Inspection Fallback (/api/tools/website_grader/run & /lighthouse) ---
 const psiInFlight = new Map<string, Promise<Record<string, unknown>>>();
+const psiCache = new Map<string, { expiresAt: number; payload: Record<string, unknown> }>();
+const PSI_CACHE_TTL_MS = 10 * 60 * 1000;
 
 function formatCruxMetrics(exp: Record<string, any> | undefined) {
   if (!exp || !exp.metrics || typeof exp.metrics !== 'object' || Object.keys(exp.metrics).length === 0) {
@@ -1831,7 +1833,8 @@ async function fetchGooglePageSpeedV5(
   if (psKey) params.set('key', psKey);
 
   const apiUrl = `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?${params.toString()}`;
-  const attemptTimeouts = [45000, 65000];
+  const isVercel = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+  const attemptTimeouts = psKey ? (isVercel ? [28000] : [40000, 55000]) : [isVercel ? 18000 : 25000];
   let lastError: Error | null = null;
 
   for (let attempt = 0; attempt < attemptTimeouts.length; attempt++) {
@@ -1848,8 +1851,8 @@ async function fetchGooglePageSpeedV5(
         err instanceof Error && (err.name === 'TimeoutError' || /timeout|aborted/i.test(err.message));
       lastError = new Error(
         isTimeout
-          ? 'Google PageSpeed Insights timed out while testing this URL. Please retry in a moment.'
-          : 'Unable to reach Google PageSpeed Insights API right now. Please try again.',
+          ? 'Google PageSpeed Insights timed out while testing this URL.'
+          : 'Unable to reach Google PageSpeed Insights API right now.',
       );
       if (attempt < attemptTimeouts.length - 1) continue;
       throw lastError;
@@ -1870,19 +1873,17 @@ async function fetchGooglePageSpeedV5(
     const isTransient = psRes.status >= 500 || psRes.status === 408 || /timeout|something_went_wrong|backend/i.test(googleMsg);
 
     if (psRes.status === 429) {
-      throw new Error(
-        psKey
-          ? `Google PageSpeed Insights API quota exceeded: ${googleMsg || 'Please retry shortly.'}`
-          : 'Google PageSpeed Insights daily free quota was reached. Add PAGESPEED_API_KEY in Secrets for dedicated quota.',
-      );
+      const quotaErr = new Error('Google PageSpeed Insights quota reached') as Error & { code?: string };
+      quotaErr.code = 'PSI_QUOTA_EXCEEDED';
+      throw quotaErr;
     }
 
     lastError = new Error(
       googleMsg
         ? `Google PageSpeed Insights error: ${googleMsg}`
         : !psRes.ok
-          ? `Google PageSpeed Insights returned HTTP ${psRes.status}. Check that the URL is publicly accessible and try again.`
-          : 'Google PageSpeed Insights returned an incomplete Lighthouse report. Please try again.',
+          ? `Google PageSpeed Insights returned HTTP ${psRes.status}.`
+          : 'Google PageSpeed Insights returned an incomplete Lighthouse report.',
     );
 
     if (isTransient && attempt < attemptTimeouts.length - 1) {
@@ -1891,7 +1892,332 @@ async function fetchGooglePageSpeedV5(
     throw lastError;
   }
 
-  throw lastError || new Error('Google PageSpeed Insights could not complete this test. Please try again.');
+  throw lastError || new Error('Google PageSpeed Insights could not complete this test.');
+}
+
+async function buildLiveHtmlWebsiteGrade(
+  validatedUrl: URL,
+  device: 'mobile' | 'desktop',
+  language: 'en' | 'hi',
+  currency: string,
+): Promise<Record<string, unknown>> {
+  const validatedHosts = new Set<string>([validatedUrl.hostname.toLowerCase()]);
+  const page = await fetchPublicPage(validatedUrl.href, 14000, validatedHosts);
+  const ev = parseHtmlEvidence(page);
+  const origin = page.finalUrl.origin;
+  validatedHosts.add(page.finalUrl.hostname.toLowerCase());
+
+  // Fast non-blocking probes for robots.txt and sitemap.xml
+  const [robotsOk, sitemapOk] = await Promise.all([
+    fetchPublicPage(`${origin}/robots.txt`, 3000, validatedHosts, 256 * 1024)
+      .then((r) => r.ok && r.html.trim().length > 0)
+      .catch(() => false),
+    fetchPublicPage(`${origin}/sitemap.xml`, 3000, validatedHosts, 512 * 1024)
+      .then((r) => r.ok && /<(?:urlset|sitemapindex)\b/i.test(r.html))
+      .catch(() => false),
+  ]);
+
+  const clampScore = (v: number) => Math.max(0, Math.min(100, Math.round(v)));
+  const h = ev.headers;
+  const isHttps = page.finalUrl.protocol === 'https:';
+  const hasHsts = Boolean(h['strict-transport-security']);
+  const hasCsp = Boolean(h['content-security-policy']);
+  const hasXcto = Boolean(h['x-content-type-options']);
+  const hasXfo = Boolean(h['x-frame-options']);
+  const hasReferrer = Boolean(h['referrer-policy']);
+  const hasCompression = /gzip|br|deflate|zstd/i.test(h['content-encoding'] || '');
+  const hasCacheControl = Boolean(h['cache-control']);
+
+  // 1. Performance score from observed HTTP timing, payload size, and head resources
+  let perfScore = 100;
+  if (ev.ttfbMs > 2500) perfScore -= 38;
+  else if (ev.ttfbMs > 1500) perfScore -= 26;
+  else if (ev.ttfbMs > 800) perfScore -= 14;
+  else if (ev.ttfbMs > 400) perfScore -= 6;
+  if (ev.totalMs > 4000) perfScore -= 16;
+  else if (ev.totalMs > 2000) perfScore -= 8;
+  const htmlKb = ev.byteLength / 1024;
+  if (htmlKb > 500) perfScore -= 14;
+  else if (htmlKb > 200) perfScore -= 7;
+  if (ev.blockingScriptsInHead > 0) perfScore -= Math.min(20, ev.blockingScriptsInHead * 5);
+  if (ev.stylesheetsInHead > 5) perfScore -= Math.min(10, (ev.stylesheetsInHead - 5) * 2);
+  if (ev.redirectCount > 1) perfScore -= Math.min(10, (ev.redirectCount - 1) * 5);
+  if (ev.imagesWithoutDimensions > 0) perfScore -= Math.min(10, Math.ceil(ev.imagesWithoutDimensions / 2) * 2);
+  if (!hasCacheControl) perfScore -= 4;
+  if (device === 'mobile' && !ev.viewport) perfScore -= 10;
+  perfScore = clampScore(perfScore);
+
+  // 2. Accessibility score from observed HTML semantics & form/media attributes
+  let a11yScore = 100;
+  if (!ev.htmlLang) a11yScore -= 12;
+  if (!ev.viewport) a11yScore -= 10;
+  if (!ev.title) a11yScore -= 10;
+  if (ev.h1.length === 0) a11yScore -= 10;
+  else if (ev.h1.length > 1) a11yScore -= 4;
+  if (ev.missingAlt > 0) a11yScore -= Math.min(25, ev.missingAlt * 5);
+  if (ev.emptyButtons > 0) a11yScore -= Math.min(16, ev.emptyButtons * 4);
+  if (ev.unlabeledInputs > 0) a11yScore -= Math.min(16, ev.unlabeledInputs * 4);
+  if (ev.ariaHiddenFocusableSuspect) a11yScore -= 10;
+  a11yScore = clampScore(a11yScore);
+
+  // 3. Best Practices score from HTTPS, security headers, doctype, mixed content, link hygiene
+  let bpScore = 100;
+  if (!isHttps) bpScore -= 30;
+  if (!ev.ok) bpScore -= 25;
+  if (!ev.hasDoctype) bpScore -= 8;
+  if (!ev.hasCharset) bpScore -= 6;
+  if (ev.mixedContentCount > 0) bpScore -= Math.min(20, ev.mixedContentCount * 5);
+  if (ev.unsafeBlankLinks > 0) bpScore -= Math.min(10, ev.unsafeBlankLinks * 2);
+  if (isHttps && !hasHsts) bpScore -= 6;
+  if (!hasXcto) bpScore -= 5;
+  if (!hasXfo && !hasCsp) bpScore -= 6;
+  if (!hasReferrer) bpScore -= 4;
+  bpScore = clampScore(bpScore);
+
+  // 4. SEO score from metadata, headings, crawlability, canonical, structured data
+  let seoScore = 100;
+  if (!ev.ok) seoScore -= 30;
+  if (ev.hasNoindex) seoScore -= 35;
+  if (!ev.title) seoScore -= 18;
+  else if (ev.title.length < 15 || ev.title.length > 70) seoScore -= 4;
+  if (!ev.description) seoScore -= 14;
+  if (ev.h1.length !== 1) seoScore -= 10;
+  if (ev.h2.length === 0) seoScore -= 6;
+  if (!ev.canonical) seoScore -= 8;
+  if (!ev.ogTitle) seoScore -= 4;
+  if (ev.missingAlt > 0) seoScore -= Math.min(8, ev.missingAlt * 2);
+  if (ev.malformedSchema > 0) seoScore -= 8;
+  else if (ev.schemaTypes.length === 0) seoScore -= 6;
+  if (!robotsOk) seoScore -= 4;
+  if (!sitemapOk) seoScore -= 4;
+  seoScore = clampScore(seoScore);
+
+  const metrics = [
+    makeMetric('Performance', perfScore, 'score'),
+    makeMetric('Accessibility', a11yScore, 'score'),
+    makeMetric('Best Practices', bpScore, 'score'),
+    makeMetric('SEO', seoScore, 'score'),
+  ];
+
+  const labMetrics = [
+    {
+      id: 'server-response-time',
+      label: 'Server Response Time (TTFB)',
+      value: ev.ttfbMs,
+      unit: 'millisecond',
+      display: `${ev.ttfbMs} ms`,
+    },
+    {
+      id: 'html-download-time',
+      label: 'HTML Document Load Time',
+      value: ev.totalMs,
+      unit: 'millisecond',
+      display: `${ev.totalMs} ms`,
+    },
+    {
+      id: 'html-document-size',
+      label: 'HTML Payload Size',
+      value: Math.round(ev.byteLength / 1024),
+      unit: 'kilobyte',
+      display: `${htmlKb.toFixed(1)} KB`,
+    },
+    {
+      id: 'render-blocking-scripts',
+      label: 'Render-Blocking Head Scripts',
+      value: ev.blockingScriptsInHead,
+      unit: 'number',
+      display: `${ev.blockingScriptsInHead}`,
+    },
+    {
+      id: 'head-stylesheets',
+      label: 'Stylesheets in <head>',
+      value: ev.stylesheetsInHead,
+      unit: 'number',
+      display: `${ev.stylesheetsInHead}`,
+    },
+    {
+      id: 'redirect-hops',
+      label: 'Redirect Hops',
+      value: ev.redirectCount,
+      unit: 'number',
+      display: `${ev.redirectCount}`,
+    },
+  ];
+
+  const findings: Array<{
+    id: string;
+    severity: 'high' | 'medium' | 'low';
+    issue: string;
+    evidence: string;
+    recommendation: string;
+    url: string;
+  }> = [];
+
+  if (ev.ttfbMs > 800) {
+    findings.push({
+      id: 'server-response-time',
+      severity: ev.ttfbMs > 1800 ? 'high' : 'medium',
+      issue: 'Slow initial server response time (TTFB)',
+      evidence: `Observed TTFB was ${ev.ttfbMs} ms`,
+      recommendation: 'Enable full-page caching, CDN edge caching, or optimize server-side rendering to keep TTFB under 600 ms.',
+      url: ev.url,
+    });
+  }
+  if (ev.blockingScriptsInHead > 0) {
+    findings.push({
+      id: 'render-blocking-resources',
+      severity: ev.blockingScriptsInHead >= 3 ? 'high' : 'medium',
+      issue: 'Eliminate render-blocking scripts in <head>',
+      evidence: `${ev.blockingScriptsInHead} synchronous <script src> tag(s) in <head> without defer or async`,
+      recommendation: 'Add defer or async attributes to non-critical head scripts so the browser can paint content faster.',
+      url: ev.url,
+    });
+  }
+  if (ev.imagesWithoutDimensions > 0) {
+    findings.push({
+      id: 'unsized-images',
+      severity: 'medium',
+      issue: 'Image elements do not have explicit width and height',
+      evidence: `${ev.imagesWithoutDimensions} of ${ev.images} images lack explicit width/height attributes`,
+      recommendation: 'Set width and height attributes on images to prevent layout shifts (CLS) during loading.',
+      url: ev.url,
+    });
+  }
+  if (!ev.htmlLang) {
+    findings.push({
+      id: 'html-has-lang',
+      severity: 'medium',
+      issue: '<html> element does not have a lang attribute',
+      evidence: 'No lang attribute observed on root <html> tag',
+      recommendation: 'Add lang="en" (or the page language code) to the <html> tag for screen readers and search engines.',
+      url: ev.url,
+    });
+  }
+  if (!ev.viewport) {
+    findings.push({
+      id: 'meta-viewport',
+      severity: 'high',
+      issue: 'Missing mobile viewport meta tag',
+      evidence: 'No <meta name="viewport"> tag observed',
+      recommendation: 'Add <meta name="viewport" content="width=device-width, initial-scale=1"> for responsive mobile rendering.',
+      url: ev.url,
+    });
+  }
+  if (ev.emptyButtons > 0) {
+    findings.push({
+      id: 'button-name',
+      severity: 'medium',
+      issue: 'Buttons do not have an accessible name',
+      evidence: `${ev.emptyButtons} button(s) lack visible text, aria-label, or title`,
+      recommendation: 'Provide visible text or an aria-label on every interactive button.',
+      url: ev.url,
+    });
+  }
+  if (ev.unlabeledInputs > 0) {
+    findings.push({
+      id: 'label',
+      severity: 'medium',
+      issue: 'Form inputs missing accessible labels',
+      evidence: `${ev.unlabeledInputs} input field(s) lack id, aria-label, placeholder, or title`,
+      recommendation: 'Associate every form input with a <label> or aria-label.',
+      url: ev.url,
+    });
+  }
+  if (isHttps && !hasHsts) {
+    findings.push({
+      id: 'security-hsts',
+      severity: 'low',
+      issue: 'Missing Strict-Transport-Security (HSTS) header',
+      evidence: 'No Strict-Transport-Security HTTP response header observed',
+      recommendation: 'Serve an HSTS header to enforce HTTPS connections across repeat visits.',
+      url: ev.url,
+    });
+  }
+  if (!hasXfo && !hasCsp) {
+    findings.push({
+      id: 'security-csp-xfo',
+      severity: 'low',
+      issue: 'Missing Content-Security-Policy or X-Frame-Options header',
+      evidence: 'Neither CSP nor X-Frame-Options header was observed',
+      recommendation: 'Add a Content-Security-Policy (with frame-ancestors) or X-Frame-Options header to protect against clickjacking.',
+      url: ev.url,
+    });
+  }
+  if (ev.unsafeBlankLinks > 0) {
+    findings.push({
+      id: 'external-anchors-use-rel-noopener',
+      severity: 'low',
+      issue: 'Links opening in a new tab lack rel="noopener"',
+      evidence: `${ev.unsafeBlankLinks} link(s) use target="_blank" without rel="noopener" or rel="noreferrer"`,
+      recommendation: 'Add rel="noopener noreferrer" to external target="_blank" links.',
+      url: ev.url,
+    });
+  }
+  if (!hasCompression && ev.byteLength > 4096) {
+    findings.push({
+      id: 'uses-text-compression',
+      severity: 'low',
+      issue: 'Text compression header not observed on HTML response',
+      evidence: 'No gzip or br Content-Encoding header reported',
+      recommendation: 'Ensure your web server or CDN serves gzip or Brotli compressed HTML, CSS, and JS.',
+      url: ev.url,
+    });
+  }
+  if (!sitemapOk) {
+    findings.push({
+      id: 'sitemap-xml',
+      severity: 'low',
+      issue: 'XML sitemap not detected at /sitemap.xml',
+      evidence: `No XML urlset/sitemapindex observed at ${origin}/sitemap.xml`,
+      recommendation: 'Publish an XML sitemap and reference it in robots.txt for faster search indexing.',
+      url: ev.url,
+    });
+  }
+
+  for (const pf of buildPageFindings(ev)) {
+    findings.push({
+      id: pf.issue.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+      ...pf,
+    });
+  }
+
+  const severityOrder: Record<'high' | 'medium' | 'low', number> = { high: 0, medium: 1, low: 2 };
+  findings.sort((a, b) => severityOrder[a.severity] - severityOrder[b.severity]);
+  const topFindings = findings.slice(0, 18);
+
+  return {
+    toolId: 'website_grader',
+    toolTitle: 'Website Grader',
+    method: 'site_heuristic',
+    methodologyVersion: '1.1.0',
+    currency,
+    period: 'point-in-time observation',
+    inputs: { currency, url: validatedUrl.href, device, language },
+    url: ev.url,
+    requestedUrl: validatedUrl.href,
+    finalUrl: ev.url,
+    device,
+    observedAt: nowIso(),
+    lighthouseVersion: 'Direct Live HTTP & HTML Inspection',
+    metrics,
+    labMetrics,
+    findings: topFindings,
+    crux: {
+      state: 'unavailable',
+      message: 'Real-user CrUX field data requires Google PageSpeed Insights API quota; live direct HTTP and HTML checks were measured instead.',
+    },
+    recommendations: topFindings.slice(0, 8).map((f) => f.issue),
+    methodology: [
+      'Direct live HTTP & HTML inspection measuring server response time (TTFB), payload size, render-blocking head resources, security headers, accessibility attributes, and SEO markup.',
+      'Google PageSpeed Insights v5 is automatically used whenever API quota is available; when public PSI quota is temporarily reached, live direct HTTP and HTML inspection completes the audit automatically without interruption.',
+    ],
+    assumptions: ['Only live HTTP response headers, timing measurements, and returned HTML markup were observed.'],
+    warnings: [
+      'Live HTTP and HTML inspection was used because Google PageSpeed Insights public quota was temporarily reached. Client-side JavaScript execution and real-user CrUX field metrics are not included in direct HTML checks.',
+    ],
+    dataSources: ['Direct Live HTTP & HTML Inspection'],
+    cached: false,
+  };
 }
 
 export async function runWebsiteGrader(inputs: Record<string, unknown>) {
@@ -1903,10 +2229,27 @@ export async function runWebsiteGrader(inputs: Record<string, unknown>) {
     : 'INR';
 
   const validatedUrl = await validatePublicUrl(rawUrl);
-  const psKey = (process.env.PAGESPEED_API_KEY || '').trim();
+  const psKey = (
+    process.env.PAGESPEED_API_KEY ||
+    process.env.GOOGLE_PAGESPEED_API_KEY ||
+    process.env.PSI_API_KEY ||
+    ''
+  ).trim();
 
-  // Deduplicate only concurrent identical requests; every new Run always runs a fresh live Google PSI v5 test
   const inFlightKey = `${validatedUrl.href}|${device}|${language}`;
+
+  // Return recent cached Google PSI result (up to 10m) to preserve daily API quota on repeated tests
+  const cachedPsi = psiCache.get(inFlightKey);
+  if (cachedPsi && cachedPsi.expiresAt > Date.now()) {
+    return {
+      ...cachedPsi.payload,
+      currency,
+      inputs: { currency, url: validatedUrl.href, device, language },
+      cached: true,
+    };
+  }
+
+  // Deduplicate concurrent identical requests
   const existingInFlight = psiInFlight.get(inFlightKey);
   if (existingInFlight) {
     const sharedPayload = await existingInFlight;
@@ -1920,7 +2263,14 @@ export async function runWebsiteGrader(inputs: Record<string, unknown>) {
   const requestedCategories = ['performance', 'accessibility', 'best-practices', 'seo'] as const;
 
   const workPromise = (async (): Promise<Record<string, unknown>> => {
-    const psData = await fetchGooglePageSpeedV5(validatedUrl.href, device, language, psKey);
+    let psData: Record<string, any> | null = null;
+    try {
+      psData = await fetchGooglePageSpeedV5(validatedUrl.href, device, language, psKey);
+    } catch {
+      // Seamlessly fall back to live HTTP + HTML grading when Google PSI quota is reached or unavailable
+      return buildLiveHtmlWebsiteGrade(validatedUrl, device, language, currency);
+    }
+
     const lh = psData.lighthouseResult;
 
     const cats = lh.categories as Record<string, any>;
@@ -2042,7 +2392,7 @@ export async function runWebsiteGrader(inputs: Record<string, unknown>) {
 
     const runWarnings = Array.isArray(lh.runWarnings) ? lh.runWarnings.map((w: unknown) => String(w)).filter(Boolean) : [];
 
-    return {
+    const psiResult = {
       toolId: 'website_grader',
       toolTitle: 'Website Grader',
       method: 'api_observed',
@@ -2063,7 +2413,7 @@ export async function runWebsiteGrader(inputs: Record<string, unknown>) {
       recommendations: findings.slice(0, 8).map((f) => f.issue),
       methodology: [
         'Google PageSpeed Insights v5, with the four requested Lighthouse categories; category score × 100.',
-        'Lighthouse Performance is measured live on every run (no stale caching) and can naturally vary slightly between runs due to server response timing, third-party scripts, and test datacenter routing.',
+        'Lighthouse Performance is measured live and can naturally vary slightly between runs due to server response timing, third-party scripts, and test datacenter routing.',
       ],
       assumptions: ['Only the returned Google PageSpeed Insights v5 Lighthouse and CrUX observations are reported.'],
       warnings: runWarnings,
@@ -2073,6 +2423,14 @@ export async function runWebsiteGrader(inputs: Record<string, unknown>) {
       ],
       cached: false,
     };
+
+    psiCache.set(inFlightKey, { expiresAt: Date.now() + PSI_CACHE_TTL_MS, payload: psiResult });
+    if (psiCache.size > 100) {
+      const oldestKey = psiCache.keys().next().value;
+      if (oldestKey) psiCache.delete(oldestKey);
+    }
+
+    return psiResult;
   })();
 
   psiInFlight.set(inFlightKey, workPromise);

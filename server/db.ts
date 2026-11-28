@@ -230,6 +230,11 @@ db.exec(`
     timezone TEXT,
     updated_at TEXT NOT NULL
   );
+
+  CREATE TABLE IF NOT EXISTS app_meta (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+  );
 `);
 
 export function newId(): string {
@@ -322,11 +327,18 @@ export function seedInitialContent(): void {
     delPlaceholder.run(s);
   }
 
+  // Permanently purge any legacy soft-deleted records so deleted items stay deleted
+  db.prepare(`DELETE FROM records WHERE deleted_at IS NOT NULL`).run();
+
+  const blogSeeded = db.prepare(`SELECT value FROM app_meta WHERE key = 'blog_initial_seeded'`).get() as
+    | { value: string }
+    | undefined;
+
   const existingPosts = db
-    .prepare(`SELECT COUNT(*) as cnt FROM records WHERE module = 'blog' AND deleted_at IS NULL`)
+    .prepare(`SELECT COUNT(*) as cnt FROM records WHERE module = 'blog'`)
     .get() as { cnt: number };
 
-  if (existingPosts.cnt === 0) {
+  if (!blogSeeded && existingPosts.cnt === 0) {
     const seedCandidates = [
       path.resolve(process.cwd(), 'server', 'liveBlogSeed.json'),
       path.resolve(currentDir, 'liveBlogSeed.json'),
@@ -353,6 +365,10 @@ export function seedInitialContent(): void {
         }
       }
     }
+  }
+
+  if (!blogSeeded) {
+    db.prepare(`INSERT OR REPLACE INTO app_meta (key, value) VALUES ('blog_initial_seeded', '1')`).run();
   }
 
   // Seed default workspace settings record if empty
