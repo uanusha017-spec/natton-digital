@@ -20,6 +20,7 @@ import {
   listGrowthTools,
   runDeterministicTool,
   runSeoAeoAudit,
+  runSeoAeoAuditBatch,
   runWebsiteGrader,
 } from './toolsEngine.ts';
 
@@ -575,6 +576,16 @@ publicRouter.post('/tools/seo-aeo-audit/analyze', async (req, res) => {
     res.json(saved);
   } catch (err) {
     res.status(400).json({ error: err instanceof Error ? err.message : 'Unable to audit that website.' });
+  }
+});
+
+publicRouter.post('/tools/seo-aeo-audit/batch', async (req, res) => {
+  try {
+    const inputs = (req.body && typeof req.body === 'object' ? req.body : {}) as Record<string, unknown>;
+    const batch = await runSeoAeoAuditBatch(inputs);
+    res.json(batch);
+  } catch (err) {
+    res.status(400).json({ error: err instanceof Error ? err.message : 'Unable to continue website audit.' });
   }
 });
 

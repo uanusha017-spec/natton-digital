@@ -1275,6 +1275,7 @@ async function fetchPublicPage(
   rawUrl: string,
   timeoutMs = 10000,
   validatedHosts?: Set<string>,
+  maxBytes = 2 * 1024 * 1024,
 ): Promise<FetchedHttpPage> {
   const validateWithCache = async (u: string): Promise<URL> => {
     const trimmed = String(u || '').trim();
@@ -1337,11 +1338,10 @@ async function fetchPublicPage(
     headers[k.toLowerCase()] = v;
   });
 
-  // Cap body at 2MB and enforce overall timeout across body streaming
+  // Cap body at maxBytes and enforce overall timeout across body streaming
   const reader = response.body?.getReader();
   const chunks: Uint8Array[] = [];
   let totalBytes = 0;
-  const maxBytes = 2 * 1024 * 1024;
   if (reader) {
     while (true) {
       const remaining = deadline - Date.now();
@@ -1617,7 +1617,7 @@ function parseHtmlEvidence(page: FetchedHttpPage): ParsedPageEvidence {
     lazyImages,
     schemaTypes: [...schemaTypes],
     malformedSchema,
-    internalLinks: [...internalLinkSet].slice(0, 60),
+    internalLinks: [...internalLinkSet].slice(0, 300),
     uncrawlableLinks,
     unsafeBlankLinks,
     blockingScriptsInHead,
@@ -2125,11 +2125,19 @@ const TRACKING_PARAMS = new Set([
   'replytocom',
 ]);
 
-function canonicalCrawlKey(raw: string): { key: string; href: string } | null {
+function canonicalCrawlKey(raw: string, normalizeOrigin?: { acceptedOrigins: Set<string>; canonicalOrigin: string }): { key: string; href: string } | null {
   try {
     const parsed = new URL(raw);
     if (!['http:', 'https:'].includes(parsed.protocol)) return null;
     if (SKIP_PATH_RE.test(parsed.pathname)) return null;
+    if (normalizeOrigin) {
+      if (!normalizeOrigin.acceptedOrigins.has(parsed.origin)) return null;
+      if (parsed.origin !== normalizeOrigin.canonicalOrigin) {
+        const canon = new URL(normalizeOrigin.canonicalOrigin);
+        parsed.protocol = canon.protocol;
+        parsed.host = canon.host;
+      }
+    }
     parsed.hash = '';
     for (const k of [...parsed.searchParams.keys()]) {
       if (TRACKING_PARAMS.has(k.toLowerCase())) parsed.searchParams.delete(k);
@@ -2143,147 +2151,178 @@ function canonicalCrawlKey(raw: string): { key: string; href: string } | null {
   }
 }
 
-export async function runSeoAeoAudit(inputs: Record<string, unknown>) {
-  const rawUrl = String(inputs.url || '').trim();
-  const phrase = String(inputs.phrase || '').trim();
-  const locale = String(inputs.locale || 'India').trim();
-  const currency = SUPPORTED_CURRENCIES.includes(String(inputs.currency || 'INR'))
-    ? String(inputs.currency || 'INR')
-    : 'INR';
-
-  const startUrl = await validatePublicUrl(rawUrl);
-  const validatedHosts = new Set<string>([startUrl.hostname.toLowerCase()]);
-  const origin = startUrl.origin;
-  const pageLimit = Math.min(300, Math.max(1, Number(inputs.crawlLimit) || 250));
-  const timeBudgetMs = 25000;
-  const concurrency = 14;
-  const startedAt = Date.now();
-
-  // 1. Fetch robots.txt first (gives Disallow rules + declared Sitemap URLs)
-  let robotsStatus: number | null = null;
-  let disallowedRules: string[] = [];
-  let declaredSitemaps: string[] = [];
-  try {
-    const r = await fetchPublicPage(`${origin}/robots.txt`, 3500, validatedHosts);
-    robotsStatus = r.status;
-    if (r.ok && r.html) {
-      const parsedRobots = parseRobotsMeta(r.html);
-      disallowedRules = parsedRobots.disallowed;
-      declaredSitemaps = parsedRobots.sitemaps.filter((s) => {
-        try {
-          return new URL(s).origin === origin;
-        } catch {
-          return false;
-        }
-      });
-    }
-  } catch {
-    robotsStatus = null;
-  }
-
-  // 2. Discover & parse XML sitemaps (including <sitemapindex> child sitemaps)
-  let sitemapStatus: number | null = null;
-  let sitemapXmlObserved = false;
-  let sitemapUrl = declaredSitemaps[0] || `${origin}/sitemap.xml`;
-  const sitemapUrls: string[] = [];
-
-  const candidateSitemaps = [...new Set([...declaredSitemaps, `${origin}/sitemap.xml`, `${origin}/sitemap_index.xml`])];
-  const childSitemaps: string[] = [];
-
-  const extractSitemapLocs = (xml: string) => {
-    const isIndex = /<sitemapindex\b/i.test(xml);
-    const locs = [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/gi)].map((m) => decodeHtmlEntities(m[1]));
-    for (const loc of locs) {
-      try {
-        const u = new URL(loc);
-        if (u.origin !== origin) continue;
-        if (isIndex || /\.xml(\?|$)/i.test(u.pathname)) {
-          if (!childSitemaps.includes(u.href) && childSitemaps.length < 6) {
-            childSitemaps.push(u.href);
-          }
-        } else {
-          sitemapUrls.push(u.href);
-        }
-      } catch {
-        // ignore malformed loc
+function buildSeoPageRecord(
+  ev: ParsedPageEvidence,
+  phrase: string,
+): {
+  pageRecord: Record<string, unknown>;
+  pageFindings: Array<{ severity: 'high' | 'medium' | 'low'; issue: string; evidence: string; recommendation: string; url: string }>;
+} {
+  const pageFindings = buildPageFindings(ev);
+  const phraseLower = phrase.toLowerCase();
+  const phrasePresence = phrase
+    ? {
+        phrase,
+        title: ev.title.toLowerCase().includes(phraseLower),
+        headings: [...ev.h1, ...ev.h2].some((h) => h.toLowerCase().includes(phraseLower)),
       }
-    }
+    : undefined;
+
+  const aeoChecks = [
+    { check: 'Successful HTTP response', pass: ev.ok },
+    { check: 'No observed noindex directive', pass: !ev.hasNoindex },
+    { check: 'Title and meta description present', pass: ev.title.length > 0 && ev.description.length > 0 },
+    { check: 'Main heading and supporting headings', pass: ev.h1.length === 1 && ev.h2.length > 0 },
+    { check: 'Answer-oriented headings observed', pass: ev.hasQuestionHeadings },
+    { check: 'Parseable structured data observed', pass: ev.schemaTypes.length > 0 && ev.malformedSchema === 0 },
+  ];
+
+  const pageRecord = {
+    url: ev.url,
+    httpStatus: ev.httpStatus,
+    title: ev.title,
+    description: ev.description,
+    h1: ev.h1.slice(0, 6),
+    h2: ev.h2.slice(0, 10),
+    canonical: ev.canonical,
+    robots: ev.robots,
+    images: ev.images,
+    missingAlt: ev.missingAlt,
+    emptyAlt: ev.emptyAlt,
+    ...(phrasePresence ? { phrasePresence } : {}),
+    internalLinks: ev.internalLinks.slice(0, 30),
+    schemaTypes: ev.schemaTypes,
+    malformedSchema: ev.malformedSchema,
+    findings: pageFindings,
+    aeo: { checks: aeoChecks },
   };
 
-  for (const cand of candidateSitemaps) {
-    try {
-      const r = await fetchPublicPage(cand, 3500, validatedHosts);
-      if (sitemapStatus === null) sitemapStatus = r.status;
-      if (r.ok && /<(?:urlset|sitemapindex)\b/i.test(r.html)) {
-        sitemapXmlObserved = true;
-        sitemapUrl = cand;
-        sitemapStatus = r.status;
-        extractSitemapLocs(r.html);
-        break;
-      }
-    } catch {
-      // try next sitemap candidate
-    }
-  }
+  return { pageRecord, pageFindings };
+}
 
-  if (childSitemaps.length > 0) {
-    await Promise.all(
-      childSitemaps.slice(0, 6).map(async (child) => {
-        try {
-          const r = await fetchPublicPage(child, 3500, validatedHosts);
-          if (r.ok && /<urlset\b/i.test(r.html)) {
-            extractSitemapLocs(r.html);
-          }
-        } catch {
-          // ignore failing child sitemap
-        }
-      }),
-    );
-  }
+async function crawlSeoQueue(opts: {
+  origin: string;
+  acceptedOrigins: Set<string>;
+  validatedHosts: Set<string>;
+  disallowedRules: string[];
+  phrase: string;
+  pageLimit: number;
+  timeBudgetMs: number;
+  startedAt: number;
+  initialQueue: Array<{ key: string; href: string }>;
+  visitedKeys: Set<string>;
+  inspectedFinalKeys: Set<string>;
+  discoveredKeys: Map<string, string>;
+  pages: Array<Record<string, unknown>>;
+  allFindings: Array<{ severity: 'high' | 'medium' | 'low'; issue: string; evidence: string; recommendation: string; url: string }>;
+  allSchemaTypes: Set<string>;
+  startNormKey?: string;
+}) {
+  const {
+    origin,
+    acceptedOrigins,
+    validatedHosts,
+    disallowedRules,
+    phrase,
+    pageLimit,
+    timeBudgetMs,
+    startedAt,
+    initialQueue: queue,
+    visitedKeys,
+    inspectedFinalKeys,
+    discoveredKeys,
+    pages,
+    allFindings,
+    allSchemaTypes,
+    startNormKey,
+  } = opts;
 
-  // 3. Fast concurrent worker-pool crawl across ALL discovered same-origin public pages
-  const startNorm = canonicalCrawlKey(startUrl.href) || { key: startUrl.href, href: startUrl.href };
-  const discoveredKeys = new Map<string, string>([[startNorm.key, startNorm.href]]);
-  const queue: Array<{ key: string; href: string }> = [startNorm];
-
-  for (const su of sitemapUrls) {
-    if (discoveredKeys.size >= pageLimit) break;
-    const norm = canonicalCrawlKey(su);
-    if (norm && !discoveredKeys.has(norm.key)) {
-      discoveredKeys.set(norm.key, norm.href);
-      queue.push(norm);
-    }
-  }
-
-  const visitedKeys = new Set<string>();
-  const inspectedFinalKeys = new Set<string>();
-  const pages: Array<Record<string, unknown>> = [];
+  const normCfg = { acceptedOrigins, canonicalOrigin: origin };
   const skippedPages: Array<{ url: string; reason: string }> = [];
-  const allFindings: Array<{ severity: 'high' | 'medium' | 'low'; issue: string; evidence: string; recommendation: string; url: string }> = [];
-  const allSchemaTypes = new Set<string>();
+  const robotsExcluded: string[] = [];
+  const retryQueue: Array<{ key: string; href: string; reason: string }> = [];
 
-  const inspectOne = async (item: { key: string; href: string }) => {
+  let currentConcurrency = 12;
+  let fastCount = 0;
+  let slowOrErrorCount = 0;
+  let totalTtfb = 0;
+  let measuredPages = 0;
+  let rateLimited = false;
+
+  const isTransientError = (status?: number, err?: unknown): boolean => {
+    if (status === 429 || status === 502 || status === 503 || status === 504 || status === 520 || status === 522 || status === 524) {
+      return true;
+    }
+    const msg = err instanceof Error ? err.message : String(err || '');
+    return /timeout|aborted|abort|econnreset|etimedout|eai_again|socket|fetch failed|network|temporarily/i.test(msg);
+  };
+
+  const inspectOne = async (item: { key: string; href: string }, isRetry: boolean) => {
     const parsedTarget = new URL(item.href);
-    if (item.key !== startNorm.key && isDisallowedByRobots(parsedTarget.pathname, disallowedRules)) {
+    if (item.key !== startNormKey && isDisallowedByRobots(parsedTarget.pathname, disallowedRules)) {
       discoveredKeys.delete(item.key);
-      skippedPages.push({ url: item.href, reason: 'Disallowed by robots.txt' });
+      robotsExcluded.push(item.href);
       return;
     }
     try {
-      const remainingMs = Math.max(2000, timeBudgetMs - (Date.now() - startedAt));
-      const fetched = await fetchPublicPage(item.href, Math.min(5500, remainingMs), validatedHosts);
+      const elapsed = Date.now() - startedAt;
+      const remainingMs = Math.max(2500, timeBudgetMs - elapsed);
+      const perPageTimeout = isRetry ? Math.min(14000, remainingMs) : Math.min(9000, remainingMs);
+      if (isRetry && rateLimited) {
+        await new Promise((r) => setTimeout(r, 250));
+      }
+
+      const fetched = await fetchPublicPage(item.href, perPageTimeout, validatedHosts, 1024 * 1024);
+
+      if (fetched.status === 429) {
+        rateLimited = true;
+        slowOrErrorCount++;
+        currentConcurrency = Math.max(4, Math.min(currentConcurrency, 5));
+        if (!isRetry) {
+          retryQueue.push({ key: item.key, href: item.href, reason: 'HTTP 429 Too Many Requests' });
+          return;
+        }
+      } else if (!isRetry && isTransientError(fetched.status)) {
+        slowOrErrorCount++;
+        currentConcurrency = Math.max(5, Math.min(currentConcurrency, 6));
+        retryQueue.push({ key: item.key, href: item.href, reason: `HTTP ${fetched.status}` });
+        return;
+      }
+
       if (fetched.contentType && !/text\/html|application\/xhtml/i.test(fetched.contentType)) {
         discoveredKeys.delete(item.key);
         return;
       }
 
-      const finalNorm = canonicalCrawlKey(fetched.finalUrl.href);
-      if (finalNorm) {
-        if (inspectedFinalKeys.has(finalNorm.key)) {
-          discoveredKeys.delete(item.key);
-          return;
+      // Adaptive concurrency tuning based on live server latency
+      totalTtfb += fetched.ttfbMs;
+      measuredPages++;
+      const avgTtfb = totalTtfb / measuredPages;
+      if (fetched.ttfbMs < 400 && slowOrErrorCount === 0) {
+        fastCount++;
+        if (fastCount >= 6 && currentConcurrency < 20) {
+          currentConcurrency = 20;
         }
-        inspectedFinalKeys.add(finalNorm.key);
+      } else if (avgTtfb > 1500 || fetched.ttfbMs > 3000) {
+        currentConcurrency = Math.max(6, Math.min(currentConcurrency, 8));
+      }
+
+      const finalNorm = canonicalCrawlKey(fetched.finalUrl.href, normCfg);
+      if (!finalNorm) {
+        // Redirected off-site or to a non-HTML asset
+        discoveredKeys.delete(item.key);
+        return;
+      }
+      if (inspectedFinalKeys.has(finalNorm.key)) {
+        // Redirected to a page already inspected — deduplicate cleanly
+        discoveredKeys.delete(item.key);
+        return;
+      }
+      inspectedFinalKeys.add(finalNorm.key);
+      if (finalNorm.key !== item.key) {
+        discoveredKeys.delete(item.key);
+        discoveredKeys.set(finalNorm.key, finalNorm.href);
+        visitedKeys.add(finalNorm.key);
       }
 
       const ev = parseHtmlEvidence(fetched);
@@ -2291,76 +2330,50 @@ export async function runSeoAeoAudit(inputs: Record<string, unknown>) {
 
       for (const link of ev.internalLinks) {
         if (discoveredKeys.size >= pageLimit) break;
-        const norm = canonicalCrawlKey(link);
-        if (norm && !discoveredKeys.has(norm.key)) {
+        const norm = canonicalCrawlKey(link, normCfg);
+        if (norm && !discoveredKeys.has(norm.key) && !visitedKeys.has(norm.key) && !inspectedFinalKeys.has(norm.key)) {
+          const parsedLink = new URL(norm.href);
+          if (isDisallowedByRobots(parsedLink.pathname, disallowedRules)) continue;
           discoveredKeys.set(norm.key, norm.href);
           queue.push(norm);
         }
       }
 
-      const pageFindings = buildPageFindings(ev);
-      const phraseLower = phrase.toLowerCase();
-      const phrasePresence = phrase
-        ? {
-            phrase,
-            title: ev.title.toLowerCase().includes(phraseLower),
-            headings: [...ev.h1, ...ev.h2].some((h) => h.toLowerCase().includes(phraseLower)),
-          }
-        : undefined;
-
-      const aeoChecks = [
-        { check: 'Successful HTTP response', pass: ev.ok },
-        { check: 'No observed noindex directive', pass: !ev.hasNoindex },
-        { check: 'Title and meta description present', pass: ev.title.length > 0 && ev.description.length > 0 },
-        { check: 'Main heading and supporting headings', pass: ev.h1.length === 1 && ev.h2.length > 0 },
-        { check: 'Answer-oriented headings observed', pass: ev.hasQuestionHeadings },
-        { check: 'Parseable structured data observed', pass: ev.schemaTypes.length > 0 && ev.malformedSchema === 0 },
-      ];
-
-      pages.push({
-        url: ev.url,
-        httpStatus: ev.httpStatus,
-        title: ev.title,
-        description: ev.description,
-        h1: ev.h1.slice(0, 6),
-        h2: ev.h2.slice(0, 10),
-        canonical: ev.canonical,
-        robots: ev.robots,
-        images: ev.images,
-        missingAlt: ev.missingAlt,
-        emptyAlt: ev.emptyAlt,
-        ...(phrasePresence ? { phrasePresence } : {}),
-        internalLinks: ev.internalLinks.slice(0, 30),
-        schemaTypes: ev.schemaTypes,
-        malformedSchema: ev.malformedSchema,
-        findings: pageFindings,
-        aeo: { checks: aeoChecks },
-      });
-
+      const { pageRecord, pageFindings } = buildSeoPageRecord(ev, phrase);
+      pages.push(pageRecord);
       allFindings.push(...pageFindings);
     } catch (err) {
-      skippedPages.push({
-        url: item.href,
-        reason: err instanceof Error ? err.message : 'Request failed',
-      });
+      const reason = err instanceof Error ? err.message : 'Request failed';
+      slowOrErrorCount++;
+      currentConcurrency = Math.max(5, Math.min(currentConcurrency, 6));
+      if (!isRetry && isTransientError(undefined, err)) {
+        retryQueue.push({ key: item.key, href: item.href, reason });
+      } else {
+        skippedPages.push({ url: item.href, reason });
+      }
     }
   };
 
-  // Dynamic worker pool: keeps up to `concurrency` requests in flight until queue is empty or budget ends
+  // Pass 1: Dynamic worker pool across all discovered public pages
   let inFlight = 0;
+  // Reserve 20% of time budget (min 6s, max 12s) for retry recovery pass when retries exist
+  const mainPassBudgetMs = Math.max(timeBudgetMs - 9000, Math.round(timeBudgetMs * 0.8));
+
   await new Promise<void>((resolve) => {
     const pump = () => {
+      const elapsed = Date.now() - startedAt;
+      const effectiveBudget = retryQueue.length > 0 ? mainPassBudgetMs : timeBudgetMs;
       while (
-        inFlight < concurrency &&
+        inFlight < currentConcurrency &&
         queue.length > 0 &&
         pages.length + inFlight < pageLimit &&
-        Date.now() - startedAt < timeBudgetMs
+        elapsed < effectiveBudget
       ) {
         const next = queue.shift()!;
-        if (visitedKeys.has(next.key)) continue;
+        if (visitedKeys.has(next.key) || inspectedFinalKeys.has(next.key)) continue;
         visitedKeys.add(next.key);
         inFlight++;
-        inspectOne(next)
+        inspectOne(next, false)
           .catch(() => {})
           .finally(() => {
             inFlight--;
@@ -2372,12 +2385,254 @@ export async function runSeoAeoAudit(inputs: Record<string, unknown>) {
     pump();
   });
 
-  if (pages.length === 0) {
-    throw new Error(skippedPages[0]?.reason || 'Unable to inspect the submitted public website URL.');
+  // Pass 2: Gentle retry pass for any transiently timed-out / rate-limited pages
+  if (retryQueue.length > 0 && Date.now() - startedAt < timeBudgetMs - 1500) {
+    const retryConcurrency = rateLimited ? 2 : 4;
+    let retryInFlight = 0;
+    await new Promise<void>((resolve) => {
+      const pumpRetry = () => {
+        while (
+          retryInFlight < retryConcurrency &&
+          retryQueue.length > 0 &&
+          pages.length + retryInFlight < pageLimit &&
+          Date.now() - startedAt < timeBudgetMs
+        ) {
+          const next = retryQueue.shift()!;
+          if (inspectedFinalKeys.has(next.key)) continue;
+          retryInFlight++;
+          inspectOne(next, true)
+            .catch(() => {})
+            .finally(() => {
+              retryInFlight--;
+              pumpRetry();
+            });
+        }
+        if (retryInFlight === 0) resolve();
+      };
+      pumpRetry();
+    });
   }
 
-  const remainingUrls = queue.filter((u) => !visitedKeys.has(u.key)).map((u) => u.href);
-  const discoveredCount = Math.max(pages.length, discoveredKeys.size);
+  // Any retries still left when time budget expired go back into remaining queue so continuation can finish them
+  for (const r of retryQueue) {
+    if (!inspectedFinalKeys.has(r.key)) {
+      visitedKeys.delete(r.key);
+      queue.unshift({ key: r.key, href: r.href });
+    }
+  }
+
+  const remainingUrls = queue
+    .filter((u) => !visitedKeys.has(u.key) && !inspectedFinalKeys.has(u.key))
+    .map((u) => u.href);
+
+  return { skippedPages, robotsExcluded, remainingUrls };
+}
+
+export async function runSeoAeoAudit(inputs: Record<string, unknown>) {
+  const rawUrl = String(inputs.url || '').trim();
+  const phrase = String(inputs.phrase || '').trim();
+  const locale = String(inputs.locale || 'India').trim();
+  const currency = SUPPORTED_CURRENCIES.includes(String(inputs.currency || 'INR'))
+    ? String(inputs.currency || 'INR')
+    : 'INR';
+
+  const startUrl = await validatePublicUrl(rawUrl);
+  const validatedHosts = new Set<string>([startUrl.hostname.toLowerCase()]);
+  const isVercel = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+  const pageLimit = Math.min(1000, Math.max(1, Number(inputs.crawlLimit) || 500));
+  const timeBudgetMs = isVercel ? 44000 : 120000;
+  const startedAt = Date.now();
+
+  // 1. Fetch the submitted URL FIRST to resolve canonical origin (http->https, apex<->www)
+  let initialFetched: FetchedHttpPage;
+  try {
+    initialFetched = await fetchPublicPage(startUrl.href, 12000, validatedHosts, 1024 * 1024);
+  } catch {
+    initialFetched = await fetchPublicPage(startUrl.href, 14000, validatedHosts, 1024 * 1024);
+  }
+
+  const origin = initialFetched.finalUrl.origin;
+  validatedHosts.add(initialFetched.finalUrl.hostname.toLowerCase());
+  const acceptedOrigins = new Set<string>([startUrl.origin, origin]);
+  const normCfg = { acceptedOrigins, canonicalOrigin: origin };
+
+  // 2. Fetch robots.txt and XML sitemaps in parallel (discovering up to 30 child sitemaps)
+  let robotsStatus: number | null = null;
+  let disallowedRules: string[] = [];
+  let declaredSitemaps: string[] = [];
+  let sitemapStatus: number | null = null;
+  let sitemapXmlObserved = false;
+  let sitemapUrl = `${origin}/sitemap.xml`;
+  const sitemapUrls: string[] = [];
+  const childSitemaps: string[] = [];
+  const fetchedSitemaps = new Set<string>();
+
+  const extractSitemapLocs = (xml: string) => {
+    const isIndex = /<sitemapindex\b/i.test(xml);
+    const locs = [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/gi)].map((m) => decodeHtmlEntities(m[1]));
+    for (const loc of locs) {
+      try {
+        const u = new URL(loc);
+        if (!acceptedOrigins.has(u.origin)) continue;
+        if (u.origin !== origin) {
+          const canon = new URL(origin);
+          u.protocol = canon.protocol;
+          u.host = canon.host;
+        }
+        if (isIndex || /\.xml(\?|$)/i.test(u.pathname)) {
+          if (!childSitemaps.includes(u.href) && !fetchedSitemaps.has(u.href) && childSitemaps.length < 30) {
+            childSitemaps.push(u.href);
+          }
+        } else {
+          sitemapUrls.push(u.href);
+        }
+      } catch {
+        // ignore malformed loc
+      }
+    }
+  };
+
+  try {
+    const r = await fetchPublicPage(`${origin}/robots.txt`, 4500, validatedHosts, 512 * 1024);
+    robotsStatus = r.status;
+    if (r.ok && r.html) {
+      const parsedRobots = parseRobotsMeta(r.html);
+      disallowedRules = parsedRobots.disallowed;
+      declaredSitemaps = parsedRobots.sitemaps
+        .map((s) => {
+          try {
+            const u = new URL(s);
+            if (!acceptedOrigins.has(u.origin)) return null;
+            if (u.origin !== origin) {
+              const canon = new URL(origin);
+              u.protocol = canon.protocol;
+              u.host = canon.host;
+            }
+            return u.href;
+          } catch {
+            return null;
+          }
+        })
+        .filter((s): s is string => Boolean(s));
+    }
+  } catch {
+    robotsStatus = null;
+  }
+
+  sitemapUrl = declaredSitemaps[0] || `${origin}/sitemap.xml`;
+  const candidateSitemaps = [
+    ...new Set([
+      ...declaredSitemaps,
+      `${origin}/sitemap.xml`,
+      `${origin}/sitemap_index.xml`,
+      `${origin}/wp-sitemap.xml`,
+    ]),
+  ];
+
+  // Probe candidate sitemaps in parallel so missing defaults don't waste 10s sequentially
+  const candidateResults = await Promise.all(
+    candidateSitemaps.map(async (cand) => {
+      fetchedSitemaps.add(cand);
+      try {
+        const r = await fetchPublicPage(cand, 4500, validatedHosts, 2 * 1024 * 1024);
+        return { cand, r };
+      } catch {
+        return { cand, r: null };
+      }
+    }),
+  );
+
+  for (const { cand, r } of candidateResults) {
+    if (!r) continue;
+    if (sitemapStatus === null) sitemapStatus = r.status;
+    if (r.ok && /<(?:urlset|sitemapindex)\b/i.test(r.html)) {
+      if (!sitemapXmlObserved) {
+        sitemapXmlObserved = true;
+        sitemapUrl = cand;
+        sitemapStatus = r.status;
+      }
+      extractSitemapLocs(r.html);
+    }
+  }
+
+  // Fetch all discovered child sitemaps (including nested indexes) in concurrent batches of 8
+  let childIdx = 0;
+  while (childIdx < childSitemaps.length && childIdx < 30 && Date.now() - startedAt < Math.min(12000, timeBudgetMs * 0.35)) {
+    const batch = childSitemaps.slice(childIdx, childIdx + 8);
+    childIdx += batch.length;
+    await Promise.all(
+      batch.map(async (child) => {
+        if (fetchedSitemaps.has(child)) return;
+        fetchedSitemaps.add(child);
+        try {
+          const r = await fetchPublicPage(child, 5000, validatedHosts, 2 * 1024 * 1024);
+          if (r.ok && /<(?:urlset|sitemapindex)\b/i.test(r.html)) {
+            extractSitemapLocs(r.html);
+          }
+        } catch {
+          // ignore failing child sitemap
+        }
+      }),
+    );
+  }
+
+  // 3. Seed crawl state from already-fetched landing page + all discovered sitemap URLs
+  const startNorm = canonicalCrawlKey(initialFetched.finalUrl.href, normCfg) || {
+    key: initialFetched.finalUrl.href,
+    href: initialFetched.finalUrl.href,
+  };
+  const discoveredKeys = new Map<string, string>([[startNorm.key, startNorm.href]]);
+  const visitedKeys = new Set<string>([startNorm.key]);
+  const inspectedFinalKeys = new Set<string>([startNorm.key]);
+  const queue: Array<{ key: string; href: string }> = [];
+  const pages: Array<Record<string, unknown>> = [];
+  const allFindings: Array<{ severity: 'high' | 'medium' | 'low'; issue: string; evidence: string; recommendation: string; url: string }> = [];
+  const allSchemaTypes = new Set<string>();
+
+  const initialEv = parseHtmlEvidence(initialFetched);
+  initialEv.schemaTypes.forEach((t) => allSchemaTypes.add(t));
+  const { pageRecord: initialRecord, pageFindings: initialFindings } = buildSeoPageRecord(initialEv, phrase);
+  pages.push(initialRecord);
+  allFindings.push(...initialFindings);
+
+  const enqueueUrl = (raw: string) => {
+    if (discoveredKeys.size >= pageLimit) return;
+    const norm = canonicalCrawlKey(raw, normCfg);
+    if (!norm || discoveredKeys.has(norm.key) || visitedKeys.has(norm.key) || inspectedFinalKeys.has(norm.key)) return;
+    try {
+      const parsed = new URL(norm.href);
+      if (isDisallowedByRobots(parsed.pathname, disallowedRules)) return;
+    } catch {
+      return;
+    }
+    discoveredKeys.set(norm.key, norm.href);
+    queue.push(norm);
+  };
+
+  for (const su of sitemapUrls) enqueueUrl(su);
+  for (const link of initialEv.internalLinks) enqueueUrl(link);
+
+  // 4. Crawl all remaining discovered same-origin public pages with adaptive concurrency & automatic retries
+  const { skippedPages, robotsExcluded, remainingUrls } = await crawlSeoQueue({
+    origin,
+    acceptedOrigins,
+    validatedHosts,
+    disallowedRules,
+    phrase,
+    pageLimit,
+    timeBudgetMs,
+    startedAt,
+    initialQueue: queue,
+    visitedKeys,
+    inspectedFinalKeys,
+    discoveredKeys,
+    pages,
+    allFindings,
+    allSchemaTypes,
+    startNormKey: startNorm.key,
+  });
+
+  const discoveredCount = pages.length + remainingUrls.length + skippedPages.length;
   const complete = remainingUrls.length === 0 && skippedPages.length === 0;
 
   // Deduplicate recommendation advice cleanly
@@ -2395,11 +2650,11 @@ export async function runSeoAeoAudit(inputs: Record<string, unknown>) {
   return {
     toolId: 'seo_aeo_audit',
     method: 'site_heuristic',
-    methodologyVersion: '1.0.0',
+    methodologyVersion: '1.1.0',
     currency,
     period: 'point-in-time observation',
-    inputs: { currency, url: startUrl.href, phrase, locale },
-    url: startUrl.href,
+    inputs: { currency, url: initialFetched.finalUrl.href, phrase, locale },
+    url: initialFetched.finalUrl.href,
     phrase,
     locale,
     metrics: [
@@ -2416,13 +2671,24 @@ export async function runSeoAeoAudit(inputs: Record<string, unknown>) {
       skipped: skippedPages.length,
       remaining: remainingUrls.length,
       remainingUrls: remainingUrls.slice(0, 25),
+      pendingUrls: remainingUrls.slice(0, pageLimit),
       skippedPages: skippedPages.slice(0, 25),
+      robotsExcludedCount: robotsExcluded.length,
       pageLimit,
       timeBudgetSeconds: Math.round(timeBudgetMs / 1000),
       discoveryTruncated: remainingUrls.length > 0,
+      ...(remainingUrls.length > 0
+        ? {
+            continuation: {
+              origin,
+              disallowedRules: disallowedRules.slice(0, 100),
+              inspectedUrls: [...inspectedFinalKeys].slice(0, pageLimit),
+            },
+          }
+        : {}),
     },
     pages,
-    findings: allFindings.slice(0, 100),
+    findings: allFindings.slice(0, 500),
     robots: [{ origin, status: robotsStatus }],
     sitemap: {
       url: sitemapUrl,
@@ -2431,10 +2697,10 @@ export async function runSeoAeoAudit(inputs: Record<string, unknown>) {
       unavailable: sitemapStatus === null,
       reason: sitemapStatus === null ? 'Unable to fetch sitemap.xml' : null,
     },
-    recommendations: [...recSet].slice(0, 12),
+    recommendations: [...recSet].slice(0, 15),
     methodology: [
-      'Automatically follows same-origin public links, robots.txt sitemap directives, and XML sitemaps (including sitemap indexes), with DNS-pinned public addresses and checked redirects.',
-      `Up to ${pageLimit} public pages and ${Math.round(timeBudgetMs / 1000)} seconds per run; coverage lists any skipped or remaining URLs. A completed crawl covers all discovered public pages on the site.`,
+      'Automatically resolves canonical redirects, follows same-origin public links, robots.txt sitemap directives, and XML sitemaps (including sitemap indexes), with DNS-pinned public addresses and checked redirects.',
+      `Inspects up to ${pageLimit} discovered public pages across the entire website with adaptive concurrency and automatic retry recovery for slow pages.`,
       'Page checks report evidence from the HTML and response headers (title, meta description, H1/H2 structure, canonical, robots, image alt attributes, JSON-LD structured data, and answer-oriented headings).',
     ],
     assumptions: ['Only the returned provider data or fetched public pages were observed.'],
@@ -2442,6 +2708,86 @@ export async function runSeoAeoAudit(inputs: Record<string, unknown>) {
       'JavaScript is not executed during HTML inspection. Search rankings, organic traffic, and third-party AI citations are not directly measured from HTML alone.',
     ],
     dataSources: ['Public HTTP HTML & Sitemap Inspection'],
+  };
+}
+
+export async function runSeoAeoAuditBatch(inputs: Record<string, unknown>) {
+  const rawOrigin = String(inputs.origin || '').trim();
+  const originUrl = await validatePublicUrl(rawOrigin);
+  const origin = originUrl.origin;
+  const validatedHosts = new Set<string>([originUrl.hostname.toLowerCase()]);
+  const acceptedOrigins = new Set<string>([origin]);
+  const normCfg = { acceptedOrigins, canonicalOrigin: origin };
+
+  const phrase = String(inputs.phrase || '').trim();
+  const disallowedRules = Array.isArray(inputs.disallowedRules)
+    ? inputs.disallowedRules.map((r) => String(r)).slice(0, 100)
+    : [];
+  const alreadyInspected = Array.isArray(inputs.inspectedUrls)
+    ? inputs.inspectedUrls.map((u) => String(u)).slice(0, 1000)
+    : [];
+  const rawUrls = Array.isArray(inputs.urls)
+    ? inputs.urls.map((u) => String(u)).slice(0, 1000)
+    : [];
+
+  const isVercel = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+  const pageLimit = Math.min(1000, Math.max(1, Number(inputs.crawlLimit) || 500));
+  const timeBudgetMs = isVercel ? 42000 : 90000;
+  const startedAt = Date.now();
+
+  const visitedKeys = new Set<string>();
+  const inspectedFinalKeys = new Set<string>();
+  const discoveredKeys = new Map<string, string>();
+
+  for (const u of alreadyInspected) {
+    const norm = canonicalCrawlKey(u, normCfg);
+    if (norm) {
+      visitedKeys.add(norm.key);
+      inspectedFinalKeys.add(norm.key);
+      discoveredKeys.set(norm.key, norm.href);
+    }
+  }
+
+  const queue: Array<{ key: string; href: string }> = [];
+  for (const u of rawUrls) {
+    if (discoveredKeys.size >= pageLimit) break;
+    const norm = canonicalCrawlKey(u, normCfg);
+    if (norm && !discoveredKeys.has(norm.key) && !inspectedFinalKeys.has(norm.key)) {
+      discoveredKeys.set(norm.key, norm.href);
+      queue.push(norm);
+    }
+  }
+
+  const pages: Array<Record<string, unknown>> = [];
+  const allFindings: Array<{ severity: 'high' | 'medium' | 'low'; issue: string; evidence: string; recommendation: string; url: string }> = [];
+  const allSchemaTypes = new Set<string>();
+
+  const { skippedPages, robotsExcluded, remainingUrls } = await crawlSeoQueue({
+    origin,
+    acceptedOrigins,
+    validatedHosts,
+    disallowedRules,
+    phrase,
+    pageLimit,
+    timeBudgetMs,
+    startedAt,
+    initialQueue: queue,
+    visitedKeys,
+    inspectedFinalKeys,
+    discoveredKeys,
+    pages,
+    allFindings,
+    allSchemaTypes,
+  });
+
+  return {
+    pages,
+    findings: allFindings,
+    schemaTypes: [...allSchemaTypes],
+    skippedPages,
+    robotsExcludedCount: robotsExcluded.length,
+    remainingUrls,
+    inspectedUrls: [...inspectedFinalKeys].slice(0, pageLimit),
   };
 }
 

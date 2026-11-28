@@ -717,8 +717,14 @@ adminRouter.get('/growth-tools/analytics', requireModulePerm('free-tools', 'read
     created_at: string;
   }>;
 
+  const allTools = listGrowthTools(true);
+  const totalTools = allTools.length;
+  const activeTools = allTools.filter((t) => t.enabled).length;
+  const inactiveTools = totalTools - activeTools;
+
   const submissions = allSubs.length;
   const successful = allSubs.filter((s) => s.status === 'completed').length;
+  const failed = allSubs.filter((s) => s.status === 'failed').length;
   const processing = allSubs.filter((s) => s.status === 'processing').length;
   const errors = allSubs.filter((s) => s.status === 'failed').slice(0, 10);
 
@@ -745,17 +751,25 @@ adminRouter.get('/growth-tools/analytics', requireModulePerm('free-tools', 'read
     byDay[day] = (byDay[day] || 0) + 1;
   }
 
+  const usage = Object.entries(byTool).map(([tool_id, total]) => ({ tool_id, total }));
+  const trend = Object.entries(byDay)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([date, runs]) => ({ date, runs, value: runs }));
+
   res.json({
+    totalTools,
+    activeTools,
+    inactiveTools,
     submissions,
     successful,
+    failed,
     processing,
     leads: leadsCount,
     reports: reportsCount,
     devices: Object.entries(deviceCounts).map(([device, total]) => ({ device, total })),
-    byTool: Object.entries(byTool).map(([tool_id, total]) => ({ tool_id, total })),
-    trend: Object.entries(byDay)
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([date, value]) => ({ date, value })),
+    usage,
+    byTool: usage,
+    trend,
     recent: allSubs.slice(0, 10),
     errors,
     observedAt: nowIso(),
