@@ -11,7 +11,8 @@ import {
   setSessionCookie,
   verifyPassword,
 } from './auth.ts';
-import { handleChatQuestion } from './chatHandler.ts';
+import { handleChatQuestion, synthesizeChatSpeech, transcribeChatAudio } from './chatHandler.ts';
+import { classifyGeminiError } from './geminiClient.ts';
 import { db, logAudit, newId, nowIso, saveRevision, serializeRecord, type RecordRow } from './db.ts';
 import {
   TOOL_MAP,
@@ -137,10 +138,17 @@ function persistToolSubmission(
 }
 
 // --- 1. AI Assistant Chat ---
+const chatHistoryTurnSchema = z.object({
+  sender: z.enum(['user', 'assistant']),
+  text: z.string().max(1500),
+});
+
 const chatSchema = z.object({
   question: z.string().trim().min(1).max(1500),
+  history: z.array(chatHistoryTurnSchema).max(12).optional(),
   previousQuestion: z.string().max(1500).optional(),
   page: z.string().max(300).optional(),
+  includeAudio: z.boolean().optional(),
 });
 
 publicRouter.post('/chat', async (req, res) => {
@@ -149,8 +157,79 @@ publicRouter.post('/chat', async (req, res) => {
     res.status(400).json({ error: 'Please enter a clear question (1–1500 characters).' });
     return;
   }
-  const reply = await handleChatQuestion(parsed.data);
-  res.json(reply);
+  try {
+    const reply = await handleChatQuestion(parsed.data);
+    res.json(reply);
+  } catch (err) {
+    const mapped = classifyGeminiError(err);
+    console.error('POST /api/chat error:', err instanceof Error ? err.message : err);
+    res.status(mapped.status).json({ error: mapped.message, code: mapped.code });
+  }
+});
+
+const chatAudioSchema = z.object({
+  audioBase64: z.string().min(32).max(9_000_000),
+  mimeType: z.string().trim().min(5).max(80),
+  history: z.array(chatHistoryTurnSchema).max(12).optional(),
+  previousQuestion: z.string().max(1500).optional(),
+  page: z.string().max(300).optional(),
+  includeAudio: z.boolean().optional().default(true),
+});
+
+publicRouter.post('/chat/audio', async (req, res) => {
+  const parsed = chatAudioSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Please record a short audio message before sending.' });
+    return;
+  }
+  try {
+    const transcript = await transcribeChatAudio(parsed.data.audioBase64, parsed.data.mimeType);
+    if (!transcript || transcript.length < 2) {
+      res.status(422).json({
+        error: 'I could not clearly hear your message. Please try speaking a little closer to your microphone.',
+        code: 'empty_transcript',
+      });
+      return;
+    }
+    const reply = await handleChatQuestion({
+      question: transcript,
+      history: parsed.data.history,
+      previousQuestion: parsed.data.previousQuestion,
+      page: parsed.data.page,
+      includeAudio: parsed.data.includeAudio,
+    });
+    res.json({
+      ...reply,
+      transcript,
+    });
+  } catch (err) {
+    const mapped = classifyGeminiError(err);
+    console.error('POST /api/chat/audio error:', err instanceof Error ? err.message : err);
+    res.status(mapped.status).json({ error: mapped.message, code: mapped.code });
+  }
+});
+
+const chatTtsSchema = z.object({
+  text: z.string().trim().min(1).max(1200),
+});
+
+publicRouter.post('/chat/tts', async (req, res) => {
+  const parsed = chatTtsSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Text is required for audio playback.' });
+    return;
+  }
+  try {
+    const speech = await synthesizeChatSpeech(parsed.data.text);
+    if (!speech) {
+      res.json({ audioBase64: null, audioFallback: 'browser' });
+      return;
+    }
+    res.json(speech);
+  } catch (err) {
+    const mapped = classifyGeminiError(err);
+    res.status(mapped.status).json({ error: mapped.message, code: mapped.code });
+  }
 });
 
 // --- 2. Public Appointment Requests & Lead Capture ---
