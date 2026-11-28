@@ -3,24 +3,42 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
+import {renderHtmlSitemap} from './server/sitemap.ts';
 
 export default defineConfig(() => {
   return {
     plugins: [
       react(),
       tailwindcss(),
-      // Copies src/assets into dist/ so root-relative URLs like
-      // "/src/assets/images/..." (e.g. generate_image output) still resolve
-      // in production builds. Do not remove.
+      // Publishes the complete Natton Digital website bundle (/site) into dist/
+      // during `npm run build` so Vercel and static deployments render the full
+      // website instead of the empty Vite placeholder template.
       {
-        name: 'copy-unbundled-src-assets',
+        name: 'publish-natton-site-bundle',
         apply: 'build',
         closeBundle(error?: Error): void {
           if (error) {
             return;
           }
           const distDir = path.resolve(__dirname, 'dist');
+          const siteDir = path.resolve(__dirname, 'site');
           const srcAssets = path.resolve(__dirname, 'src/assets');
+
+          if (fs.existsSync(siteDir)) {
+            fs.rmSync(distDir, {recursive: true, force: true});
+            fs.mkdirSync(distDir, {recursive: true});
+            fs.cpSync(siteDir, distDir, {recursive: true, force: true});
+
+            // Pre-generate interactive HTML sitemap at /sitemap/index.html for static CDN hosting
+            const sitemapDir = path.join(distDir, 'sitemap');
+            fs.mkdirSync(sitemapDir, {recursive: true});
+            fs.writeFileSync(
+              path.join(sitemapDir, 'index.html'),
+              renderHtmlSitemap('https://nattondigital.com'),
+              'utf8',
+            );
+          }
+
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});

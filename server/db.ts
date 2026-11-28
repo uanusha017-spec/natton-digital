@@ -1,14 +1,46 @@
 import Database from 'better-sqlite3';
 import crypto from 'crypto';
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
+import { fileURLToPath } from 'url';
 
-const dataDir = path.resolve(process.cwd(), 'data');
-fs.mkdirSync(dataDir, { recursive: true });
-const dbPath = path.join(dataDir, 'natton.db');
+const currentDir = path.dirname(fileURLToPath(import.meta.url));
+const repoDataDir = path.resolve(process.cwd(), 'data');
+const repoDbPath = path.join(repoDataDir, 'natton.db');
+
+function resolveWritableDbPath(): string {
+  const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+  if (!isServerless) {
+    try {
+      fs.mkdirSync(repoDataDir, { recursive: true });
+      fs.accessSync(repoDataDir, fs.constants.W_OK);
+      return repoDbPath;
+    } catch {
+      // Fall through to temporary writable storage
+    }
+  }
+  const tmpDataDir = path.join(os.tmpdir(), 'natton-data');
+  fs.mkdirSync(tmpDataDir, { recursive: true });
+  const tmpDbPath = path.join(tmpDataDir, 'natton.db');
+  if (!fs.existsSync(tmpDbPath) && fs.existsSync(repoDbPath)) {
+    try {
+      fs.copyFileSync(repoDbPath, tmpDbPath);
+    } catch {
+      // Seed cleanly below if copying fails
+    }
+  }
+  return tmpDbPath;
+}
+
+const dbPath = resolveWritableDbPath();
 
 export const db = new Database(dbPath);
-db.pragma('journal_mode = WAL');
+try {
+  db.pragma('journal_mode = WAL');
+} catch {
+  // Ignore WAL errors on ephemeral filesystems
+}
 db.pragma('foreign_keys = ON');
 
 db.exec(`
@@ -295,8 +327,12 @@ export function seedInitialContent(): void {
     .get() as { cnt: number };
 
   if (existingPosts.cnt === 0) {
-    const seedPath = path.resolve(process.cwd(), 'server', 'liveBlogSeed.json');
-    if (fs.existsSync(seedPath)) {
+    const seedCandidates = [
+      path.resolve(process.cwd(), 'server', 'liveBlogSeed.json'),
+      path.resolve(currentDir, 'liveBlogSeed.json'),
+    ];
+    const seedPath = seedCandidates.find((p) => fs.existsSync(p));
+    if (seedPath) {
       const livePosts = JSON.parse(fs.readFileSync(seedPath, 'utf8')) as Array<{
         id: string;
         title: string;
