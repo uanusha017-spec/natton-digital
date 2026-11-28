@@ -46,7 +46,7 @@
       "destination": "/index.html"
     },
     {
-      "source": "/((?!api/|assets/|redesign/|public-design/|media/|service-process-cards/|seo/|seo-reference/|hero-journey/|cursors/|sitemap/).*)",
+      "source": "/((?!api/|assets/|redesign/|public-design/|media/|service-process-cards/|seo/|seo-reference/|hero-journey/|cursors/|sitemap/)[^.]+)",
       "destination": "/spa.html"
     }
   ]
