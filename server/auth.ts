@@ -115,15 +115,39 @@ export function hashToken(token: string): string {
   return crypto.createHash('sha256').update(token).digest('hex');
 }
 
-export function setSessionCookie(res: Response, name: string, token: string): void {
-  const isHttps = Boolean(
+const EPHEMERAL_FALLBACK_KEY = crypto.randomBytes(32).toString('hex');
+
+function getSessionSigningKey(passwordHash: string): Buffer {
+  const envSecret = (process.env.SESSION_SECRET || '').trim();
+  if (envSecret) {
+    return crypto.createHmac('sha256', envSecret).update(passwordHash).digest();
+  }
+  const deployContext =
+    (process.env.ADMIN_PASSWORD || '').trim() ||
+    (process.env.VERCEL_PROJECT_ID || '').trim() ||
+    (process.env.VERCEL_GIT_COMMIT_SHA || '').trim() ||
+    (process.env.VERCEL_URL || '').trim() ||
+    EPHEMERAL_FALLBACK_KEY;
+  return crypto.createHmac('sha256', deployContext).update(`nd-admin-session:${passwordHash}`).digest();
+}
+
+function isHttpsRequest(res: Response): boolean {
+  const fwdProto = String(res.req?.headers['x-forwarded-proto'] || '')
+    .split(',')[0]
+    .trim()
+    .toLowerCase();
+  return Boolean(
     res.req?.secure ||
-      res.req?.headers['x-forwarded-proto'] === 'https' ||
+      fwdProto === 'https' ||
+      process.env.VERCEL ||
       process.env.APP_URL?.startsWith('https://'),
   );
-  // Emit HttpOnly; SameSite=None; Secure; Partitioned when served over HTTPS (AI Studio iframe),
-  // and HttpOnly; SameSite=Lax on plain local HTTP so local curl/dev testing also works smoothly.
-  if (isHttps) {
+}
+
+export function setSessionCookie(res: Response, name: string, token: string): void {
+  // Emit HttpOnly; SameSite=None; Secure; Partitioned when served over HTTPS (AI Studio iframe / Vercel),
+  // and HttpOnly; SameSite=Lax on plain local HTTP so local dev testing also works smoothly.
+  if (isHttpsRequest(res)) {
     const cookieVal = `${name}=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=None; Partitioned; Max-Age=${Math.floor(SESSION_TTL_MS / 1000)}`;
     res.append('Set-Cookie', cookieVal);
   } else {
@@ -137,12 +161,7 @@ export function setSessionCookie(res: Response, name: string, token: string): vo
 }
 
 export function clearSessionCookie(res: Response, name: string): void {
-  const isHttps = Boolean(
-    res.req?.secure ||
-      res.req?.headers['x-forwarded-proto'] === 'https' ||
-      process.env.APP_URL?.startsWith('https://'),
-  );
-  if (isHttps) {
+  if (isHttpsRequest(res)) {
     res.append('Set-Cookie', `${name}=; Path=/; HttpOnly; Secure; SameSite=None; Partitioned; Max-Age=0`);
   } else {
     res.clearCookie(name, { path: '/' });
@@ -171,23 +190,132 @@ export interface AuthenticatedAdmin {
 
 export interface AdminRequest extends Request {
   adminUser?: AuthenticatedAdmin;
+  adminSessionToken?: string;
   readerUser?: { id: string; email: string; displayName: string };
 }
 
+export function extractAdminToken(req: Request): string | null {
+  const authHeader = req.headers.authorization;
+  if (typeof authHeader === 'string' && authHeader.startsWith('Bearer ')) {
+    const bearer = authHeader.slice(7).trim();
+    if (bearer) return bearer;
+  }
+  const cookieToken = req.cookies?.[ADMIN_COOKIE_NAME];
+  if (typeof cookieToken === 'string' && cookieToken.trim()) {
+    return cookieToken.trim();
+  }
+  return null;
+}
+
 export function createAdminSession(userId: string): string {
-  const rawToken = crypto.randomBytes(32).toString('hex');
+  const user = db
+    .prepare(`SELECT id, email, display_name, password_hash, role, active, mfa_configured FROM admin_users WHERE id = ?`)
+    .get(userId) as AdminUserRow | undefined;
+
+  const nowMs = Date.now();
+  const expMs = nowMs + SESSION_TTL_MS;
+  const now = new Date(nowMs).toISOString();
+  const expiresAt = new Date(expMs).toISOString();
+
+  let rawToken: string;
+  if (user) {
+    const payload = Buffer.from(
+      JSON.stringify({
+        sid: crypto.randomBytes(16).toString('hex'),
+        uid: user.id,
+        exp: expMs,
+      }),
+      'utf8',
+    ).toString('base64url');
+    const sig = crypto
+      .createHmac('sha256', getSessionSigningKey(user.password_hash))
+      .update(payload)
+      .digest('base64url');
+    rawToken = `nd1.${payload}.${sig}`;
+  } else {
+    rawToken = crypto.randomBytes(32).toString('hex');
+  }
+
   const tokenHash = hashToken(rawToken);
-  const now = nowIso();
-  const expiresAt = new Date(Date.now() + SESSION_TTL_MS).toISOString();
   db.prepare(
-    `INSERT INTO admin_sessions (token_hash, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)`,
+    `INSERT OR REPLACE INTO admin_sessions (token_hash, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)`,
   ).run(tokenHash, userId, expiresAt, now);
   return rawToken;
 }
 
+export function revokeAdminSession(req: Request): void {
+  const tokens = new Set<string>();
+  const authHeader = req.headers.authorization;
+  if (typeof authHeader === 'string' && authHeader.startsWith('Bearer ')) {
+    const bearer = authHeader.slice(7).trim();
+    if (bearer) tokens.add(bearer);
+  }
+  const cookieToken = req.cookies?.[ADMIN_COOKIE_NAME];
+  if (typeof cookieToken === 'string' && cookieToken.trim()) {
+    tokens.add(cookieToken.trim());
+  }
+  const expIso = new Date(Date.now() + SESSION_TTL_MS).toISOString();
+  for (const token of tokens) {
+    const tokenHash = hashToken(token);
+    db.prepare(`DELETE FROM admin_sessions WHERE token_hash = ?`).run(tokenHash);
+    db.prepare(`INSERT OR REPLACE INTO revoked_sessions (token_hash, expires_at) VALUES (?, ?)`).run(tokenHash, expIso);
+  }
+}
+
+function verifySignedAdminToken(token: string): AuthenticatedAdmin | null {
+  if (!token.startsWith('nd1.')) return null;
+  const parts = token.split('.');
+  if (parts.length !== 3) return null;
+  const [, payloadB64, sigB64] = parts;
+  if (!payloadB64 || !sigB64) return null;
+
+  const tokenHash = hashToken(token);
+  const revoked = db.prepare(`SELECT 1 FROM revoked_sessions WHERE token_hash = ? LIMIT 1`).get(tokenHash);
+  if (revoked) return null;
+
+  let parsed: { uid?: unknown; exp?: unknown };
+  try {
+    parsed = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8'));
+  } catch {
+    return null;
+  }
+  if (typeof parsed.uid !== 'string' || typeof parsed.exp !== 'number') return null;
+  if (parsed.exp <= Date.now()) return null;
+
+  const user = db
+    .prepare(`SELECT id, email, display_name, password_hash, role, active, mfa_configured FROM admin_users WHERE id = ?`)
+    .get(parsed.uid) as AdminUserRow | undefined;
+  if (!user || !user.active) return null;
+
+  const expectedSig = crypto
+    .createHmac('sha256', getSessionSigningKey(user.password_hash))
+    .update(payloadB64)
+    .digest('base64url');
+
+  const sigBuf = Buffer.from(sigB64, 'utf8');
+  const expBuf = Buffer.from(expectedSig, 'utf8');
+  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+    return null;
+  }
+
+  return {
+    id: user.id,
+    email: user.email,
+    displayName: user.display_name,
+    role: user.role,
+    mfaConfigured: Boolean(user.mfa_configured),
+  };
+}
+
 export function resolveAdminSession(req: Request): AuthenticatedAdmin | null {
-  const token = req.cookies?.[ADMIN_COOKIE_NAME];
-  if (!token || typeof token !== 'string') return null;
+  const token = extractAdminToken(req);
+  if (!token) return null;
+
+  if (token.startsWith('nd1.')) {
+    const signedUser = verifySignedAdminToken(token);
+    if (signedUser) return signedUser;
+  }
+
   const tokenHash = hashToken(token);
   const row = db
     .prepare(
@@ -226,6 +354,7 @@ export function resolveAdminSession(req: Request): AuthenticatedAdmin | null {
 export function requireCsrfHeader(req: Request, res: Response, next: NextFunction): void {
   if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method.toUpperCase())) {
     const customHdr = req.headers['x-nd-request'];
+    const hasBearer = typeof req.headers.authorization === 'string' && req.headers.authorization.startsWith('Bearer ');
     const origin = req.headers.origin;
     const host = (req.headers['x-forwarded-host'] || req.headers.host || '').toString().split(',')[0].trim();
     let originOk = false;
@@ -236,7 +365,7 @@ export function requireCsrfHeader(req: Request, res: Response, next: NextFunctio
         originOk = false;
       }
     }
-    if (customHdr !== 'admin' && !originOk) {
+    if (customHdr !== 'admin' && !hasBearer && !originOk) {
       res.status(403).json({ error: 'Cross-site request validation failed.', code: 'csrf_rejected' });
       return;
     }

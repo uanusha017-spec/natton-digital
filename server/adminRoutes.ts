@@ -8,11 +8,12 @@ import {
   authenticateOrClaimAdmin,
   clearSessionCookie,
   createAdminSession,
+  extractAdminToken,
   hasPermission,
-  hashToken,
   requireAdminAuth,
   requireCsrfHeader,
   requireModulePerm,
+  revokeAdminSession,
   setSessionCookie,
   type AdminRequest,
 } from './auth.ts';
@@ -64,6 +65,7 @@ function getWorkspaceSettings(): { timezone: string; brand_color: string } {
 // =========================================================================
 adminRouter.get('/session', requireAdminAuth, (req: AdminRequest, res) => {
   const settings = getWorkspaceSettings();
+  const activeToken = extractAdminToken(req);
   res.json({
     user: {
       id: req.adminUser!.id,
@@ -74,6 +76,7 @@ adminRouter.get('/session', requireAdminAuth, (req: AdminRequest, res) => {
     role: req.adminUser!.role,
     timezone: settings.timezone,
     workspaceBrand: { brand_color: settings.brand_color },
+    sessionToken: activeToken || undefined,
   });
 });
 
@@ -102,6 +105,7 @@ adminRouter.post('/auth/login', (req, res) => {
     ok: true,
     mfaRequired: false,
     claimed: Boolean(result.claimed),
+    sessionToken: token,
   });
 });
 
@@ -123,10 +127,7 @@ adminRouter.post('/auth/recovery', (req, res) => {
 });
 
 adminRouter.post('/auth/logout', (req, res) => {
-  const token = req.cookies?.[ADMIN_COOKIE_NAME];
-  if (token && typeof token === 'string') {
-    db.prepare(`DELETE FROM admin_sessions WHERE token_hash = ?`).run(hashToken(token));
-  }
+  revokeAdminSession(req);
   clearSessionCookie(res, ADMIN_COOKIE_NAME);
   res.json({ ok: true });
 });

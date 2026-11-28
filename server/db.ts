@@ -64,6 +64,11 @@ db.exec(`
     FOREIGN KEY (user_id) REFERENCES admin_users(id) ON DELETE CASCADE
   );
 
+  CREATE TABLE IF NOT EXISTS revoked_sessions (
+    token_hash TEXT PRIMARY KEY,
+    expires_at TEXT NOT NULL
+  );
+
   CREATE TABLE IF NOT EXISTS reader_users (
     id TEXT PRIMARY KEY,
     email TEXT UNIQUE NOT NULL,
