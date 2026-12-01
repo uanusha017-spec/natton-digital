@@ -34,33 +34,57 @@ body {
   max-width: 100%;
 }
 
-/* Header & Navigation: switch cleanly to compact drawer before nav items crowd on split-pane / tablet widths */
+@media (min-width: 1181px) {
+  .nh-mobile-search-bar,
+  .nh-mobile-nav-icon {
+    display: none !important;
+  }
+}
+
+@keyframes nhMobileSlideFromRight {
+  0% {
+    opacity: 0;
+    transform: translate3d(100%, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Header & Navigation: switch cleanly to right-side slide-in drawer on tablet/mobile */
 @media (max-width: 1180px) {
-  :where(.reference-homepage) .home-site .nh-header-inner {
+  :where(.reference-homepage) .home-site .nh-header-inner,
+  .natton-public-site .home-site .nh-header-inner {
     width: calc(100% - 32px);
     gap: 14px;
     height: 78px;
   }
 
-  :where(.reference-homepage) .home-site .nh-logo img {
+  :where(.reference-homepage) .home-site .nh-logo img,
+  .natton-public-site .home-site .nh-logo img {
     width: clamp(132px, 32vw, 172px);
     height: auto;
   }
 
-  :where(.reference-homepage) .home-site .nh-desktop-nav {
+  :where(.reference-homepage) .home-site .nh-desktop-nav,
+  .natton-public-site .home-site .nh-desktop-nav {
     display: none !important;
   }
 
-  :where(.reference-homepage) .home-site .nh-header-actions {
+  :where(.reference-homepage) .home-site .nh-header-actions,
+  .natton-public-site .home-site .nh-header-actions {
     margin-left: auto;
     gap: 12px;
   }
 
-  :where(.reference-homepage) .home-site .nh-mobile-menu {
+  :where(.reference-homepage) .home-site .nh-mobile-menu,
+  .natton-public-site .home-site .nh-mobile-menu {
     display: block !important;
   }
 
-  :where(.reference-homepage) .home-site .nh-mobile-menu > summary {
+  :where(.reference-homepage) .home-site .nh-mobile-menu > summary,
+  .natton-public-site .home-site .nh-mobile-menu > summary {
     list-style: none;
     cursor: pointer;
     display: grid;
@@ -70,37 +94,91 @@ body {
     color: var(--nd-heading);
   }
 
-  :where(.reference-homepage) .home-site .nh-mobile-menu > summary::-webkit-details-marker {
+  :where(.reference-homepage) .home-site .nh-mobile-menu[open] > summary::after,
+  .natton-public-site .home-site .nh-mobile-menu[open] > summary::after {
+    content: "";
+    position: fixed;
+    top: 78px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(6, 16, 36, 0.45);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+    z-index: 190;
+  }
+
+  :where(.reference-homepage) .home-site .nh-mobile-menu > summary::-webkit-details-marker,
+  .natton-public-site .home-site .nh-mobile-menu > summary::-webkit-details-marker {
     display: none;
   }
 
-  :where(.reference-homepage) .home-site .nh-mobile-menu > nav {
-    position: fixed;
-    top: 78px;
-    left: 12px;
-    right: 12px;
-    max-width: calc(100vw - 24px);
-    max-height: calc(100dvh - 96px);
-    overflow-y: auto;
-    background: var(--nd-canvas-alt);
-    border: 1px solid var(--nd-divider);
-    border-radius: 15px;
-    padding: 14px 18px;
-    z-index: 200;
-    box-shadow: 0 25px 65px color-mix(in srgb, var(--nd-shadow) 20%, transparent);
+  :where(.reference-homepage) .home-site .nh-mobile-menu > nav,
+  .natton-public-site .home-site .nh-mobile-menu > nav {
+    position: fixed !important;
+    top: 78px !important;
+    right: 0 !important;
+    left: auto !important;
+    bottom: 0 !important;
+    width: min(360px, 88vw) !important;
+    max-width: min(360px, 88vw) !important;
+    max-height: calc(100dvh - 78px) !important;
+    height: calc(100dvh - 78px) !important;
+    margin: 0 !important;
+    overflow-y: auto !important;
+    background: var(--nd-surface) !important;
+    border: 1px solid var(--nd-divider) !important;
+    border-right: 0 !important;
+    border-radius: 18px 0 0 18px !important;
+    padding: 16px 18px 28px !important;
+    z-index: 220 !important;
+    box-shadow: -18px 12px 50px color-mix(in srgb, var(--nd-shadow) 28%, transparent) !important;
   }
 
-  :where(.reference-homepage) .home-site .nh-mobile-menu > nav > .nh-nav-group {
+  :where(.reference-homepage) .home-site .nh-mobile-menu[open] > nav,
+  .natton-public-site .home-site .nh-mobile-menu[open] > nav {
+    animation: nhMobileSlideFromRight 0.28s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+  }
+
+  .nh-mobile-search-bar {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    width: 100% !important;
+    padding: 11px 14px !important;
+    margin: 0 0 10px 0 !important;
+    border-radius: 12px !important;
+    border: 1px solid var(--nd-divider) !important;
+    background: var(--nd-canvas-alt) !important;
+    color: var(--nd-body) !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    text-align: left !important;
+    cursor: pointer !important;
+    transition: border-color 0.2s ease, color 0.2s ease;
+  }
+
+  .nh-mobile-search-bar:hover,
+  .nh-mobile-search-bar:focus-visible {
+    border-color: var(--nd-action) !important;
+    color: var(--nd-heading) !important;
+  }
+
+  :where(.reference-homepage) .home-site .nh-mobile-menu > nav > .nh-nav-group,
+  .natton-public-site .home-site .nh-mobile-menu > nav > .nh-nav-group {
     border-bottom: 1px solid var(--nd-divider);
   }
 
-  :where(.reference-homepage) .home-site .nh-mobile-menu > nav > .nh-nav-group > summary {
-    padding: 15px 3px;
+  :where(.reference-homepage) .home-site .nh-mobile-menu > nav > .nh-nav-group > summary,
+  .natton-public-site .home-site .nh-mobile-menu > nav > .nh-nav-group > summary {
+    padding: 14px 3px;
     justify-content: space-between;
     font-size: 14px;
+    align-items: center;
   }
 
-  :where(.reference-homepage) .home-site .nh-mobile-menu > nav > .nh-nav-group > .nh-nav-panel {
+  :where(.reference-homepage) .home-site .nh-mobile-menu > nav > .nh-nav-group > .nh-nav-panel,
+  .natton-public-site .home-site .nh-mobile-menu > nav > .nh-nav-group > .nh-nav-panel {
     position: static;
     box-shadow: none;
     width: 100%;
@@ -109,10 +187,39 @@ body {
     padding: 0 0 12px;
   }
 
-  :where(.reference-homepage) .home-site .nh-mobile-menu > nav > a {
-    display: block;
-    padding: 15px 3px;
-    font-size: 14px;
+  :where(.reference-homepage) .home-site .nh-mobile-menu > nav > a,
+  .natton-public-site .home-site .nh-mobile-menu > nav > a.nh-nav-item-link {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    padding: 14px 3px !important;
+    font-size: 14px !important;
+    border-bottom: 1px solid var(--nd-divider);
+    color: var(--nd-heading) !important;
+    text-decoration: none !important;
+  }
+
+  :where(.reference-homepage) .home-site .nh-mobile-menu > nav > a:last-child,
+  .natton-public-site .home-site .nh-mobile-menu > nav > a.nh-nav-item-link:last-child {
+    border-bottom: 0;
+  }
+
+  .nh-mobile-menu > nav .nh-nav-parent-link {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+  }
+
+  .nh-mobile-menu .nh-mobile-nav-icon {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 30px !important;
+    height: 30px !important;
+    border-radius: 8px !important;
+    background: color-mix(in srgb, var(--nd-action) 14%, transparent) !important;
+    color: var(--nd-action) !important;
+    flex-shrink: 0 !important;
   }
 }
 
@@ -567,7 +674,8 @@ body {
   }
 }
 
-.home-site .nh-top-offering-bar {
+.home-site .nh-top-offering-bar,
+.natton-public-site .nh-top-offering-bar {
   width: 100%;
   background: var(--nd-button-background, #146577) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.16);
@@ -577,7 +685,8 @@ body {
   z-index: 5;
 }
 
-.home-site .nh-top-offering-bar .nh-offering-marquee {
+.home-site .nh-top-offering-bar .nh-offering-marquee,
+.natton-public-site .nh-top-offering-bar .nh-offering-marquee {
   width: 100%;
   overflow: hidden;
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%);
@@ -585,7 +694,8 @@ body {
 }
 
 .reference-homepage .home-site .nh-offering-viewport,
-.home-site .nh-offering-viewport {
+.home-site .nh-offering-viewport,
+.natton-public-site .nh-offering-viewport {
   display: flex !important;
   overflow: hidden !important;
   scrollbar-width: none !important;
@@ -594,14 +704,16 @@ body {
 }
 
 .reference-homepage .home-site .nh-offering-viewport::-webkit-scrollbar,
-.home-site .nh-offering-viewport::-webkit-scrollbar {
+.home-site .nh-offering-viewport::-webkit-scrollbar,
+.natton-public-site .nh-offering-viewport::-webkit-scrollbar {
   display: none !important;
   width: 0 !important;
   height: 0 !important;
 }
 
 .reference-homepage .home-site .nh-offering-viewport ul,
-.home-site .nh-offering-viewport ul {
+.home-site .nh-offering-viewport ul,
+.natton-public-site .nh-offering-viewport ul {
   display: flex !important;
   flex: none !important;
   align-items: center;
@@ -614,12 +726,14 @@ body {
 }
 
 .reference-homepage .home-site .nh-offering-viewport ul[aria-hidden="true"],
-.home-site .nh-offering-viewport ul[aria-hidden="true"] {
+.home-site .nh-offering-viewport ul[aria-hidden="true"],
+.natton-public-site .nh-offering-viewport ul[aria-hidden="true"] {
   display: flex !important;
 }
 
 .reference-homepage .home-site .nh-top-offering-bar .nh-offering-viewport a,
-.home-site .nh-top-offering-bar .nh-offering-viewport a {
+.home-site .nh-top-offering-bar .nh-offering-viewport a,
+.natton-public-site .nh-top-offering-bar .nh-offering-viewport a {
   display: inline-flex !important;
   align-items: center !important;
   gap: 10px !important;
@@ -640,14 +754,16 @@ body {
 }
 
 .reference-homepage .home-site .nh-top-offering-bar .nh-offering-viewport a:is(:hover, :focus-visible),
-.home-site .nh-top-offering-bar .nh-offering-viewport a:is(:hover, :focus-visible) {
+.home-site .nh-top-offering-bar .nh-offering-viewport a:is(:hover, :focus-visible),
+.natton-public-site .nh-top-offering-bar .nh-offering-viewport a:is(:hover, :focus-visible) {
   background: rgba(255, 255, 255, 0.22) !important;
   border-color: rgba(255, 255, 255, 0.6) !important;
   color: #ffffff !important;
 }
 
 .reference-homepage .home-site .nh-top-offering-bar .nh-offering-viewport a > svg,
-.home-site .nh-top-offering-bar .nh-offering-viewport a > svg {
+.home-site .nh-top-offering-bar .nh-offering-viewport a > svg,
+.natton-public-site .nh-top-offering-bar .nh-offering-viewport a > svg {
   flex: 0 0 20px !important;
   width: 20px !important;
   height: 20px !important;
@@ -655,7 +771,8 @@ body {
 }
 
 .reference-homepage .home-site .nh-top-offering-bar .nh-offering-viewport a > img,
-.home-site .nh-top-offering-bar .nh-offering-viewport a > img {
+.home-site .nh-top-offering-bar .nh-offering-viewport a > img,
+.natton-public-site .nh-top-offering-bar .nh-offering-viewport a > img {
   flex: 0 0 22px !important;
   width: 22px !important;
   height: 22px !important;
@@ -665,11 +782,11 @@ body {
 }
 
 /* ==========================================================================
-   Hero Layout — Left-aligned editorial layout (Screenshot 1 structure)
-   while preserving Natton Digital's exact content & background image
+   Hero Layout — Left-aligned editorial layout (Homepage layout across site)
    ========================================================================== */
 .reference-homepage .home-site .hero-container.nh-growth-hero,
-.home-site .hero-container.nh-growth-hero {
+.home-site .hero-container.nh-growth-hero,
+.natton-public-site .hero-container.nh-growth-hero {
   position: relative !important;
   display: flex !important;
   align-items: center !important;
@@ -677,10 +794,15 @@ body {
   padding: clamp(52px, 6.5vw, 96px) clamp(20px, 5vw, 72px) !important;
   overflow: hidden !important;
   isolation: isolate;
+  --hero-blend: 4 23 55;
+  --nd-heading: #ffffff;
+  --nd-body: #e2e8f0;
+  background-color: #041737 !important;
 }
 
 .reference-homepage .home-site .hero-container.nh-growth-hero .nh-growth-hero-image,
-.home-site .hero-container.nh-growth-hero .nh-growth-hero-image {
+.home-site .hero-container.nh-growth-hero .nh-growth-hero-image,
+.natton-public-site .hero-container.nh-growth-hero .nh-growth-hero-image {
   position: absolute !important;
   inset: 0 !important;
   width: 100% !important;
@@ -691,7 +813,8 @@ body {
 }
 
 .reference-homepage .home-site .hero-container.nh-growth-hero::before,
-.home-site .hero-container.nh-growth-hero::before {
+.home-site .hero-container.nh-growth-hero::before,
+.natton-public-site .hero-container.nh-growth-hero::before {
   content: "" !important;
   position: absolute !important;
   inset: 0 !important;
@@ -702,12 +825,13 @@ body {
     rgba(6, 20, 48, 0.94) 0%,
     rgba(6, 20, 48, 0.84) 38%,
     rgba(6, 20, 48, 0.48) 64%,
-    rgba(6, 20, 48, 0.12) 100%
+    rgba(6, 20, 48, 0.14) 100%
   ) !important;
 }
 
 .reference-homepage .home-site .hero-container.nh-growth-hero .hero-content,
-.home-site .hero-container.nh-growth-hero .hero-content {
+.home-site .hero-container.nh-growth-hero .hero-content,
+.natton-public-site .hero-container.nh-growth-hero .hero-content {
   width: 100% !important;
   max-width: 1320px !important;
   margin-inline: auto !important;
@@ -718,19 +842,64 @@ body {
 }
 
 .reference-homepage .home-site .hero-container.nh-growth-hero .hero-text-section,
-.home-site .hero-container.nh-growth-hero .hero-text-section {
-  width: min(100%, 600px) !important;
-  max-width: 600px !important;
+.home-site .hero-container.nh-growth-hero .hero-text-section,
+.natton-public-site .hero-container.nh-growth-hero .hero-text-section {
+  width: min(100%, 640px) !important;
+  max-width: 640px !important;
   margin: 0 !important;
   text-align: left !important;
 }
 
+.natton-public-site .hero-container.nh-page-hero .hero-text-section,
+.home-site .hero-container.nh-page-hero .hero-text-section {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+}
+
+.natton-public-site .hero-container.nh-page-hero .breadcrumb,
+.home-site .hero-container.nh-page-hero .breadcrumb {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  width: 100% !important;
+  gap: 8px !important;
+  margin: 0 0 18px 0 !important;
+  padding: 0 !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  color: rgba(255, 255, 255, 0.78) !important;
+  background: transparent !important;
+}
+
+.natton-public-site .hero-container.nh-page-hero .breadcrumb a {
+  color: rgba(255, 255, 255, 0.85) !important;
+  text-decoration: none !important;
+}
+
+.natton-public-site .hero-container.nh-page-hero .breadcrumb a:hover {
+  color: #ffffff !important;
+  text-decoration: underline !important;
+}
+
+.natton-public-site .hero-container.nh-page-hero .breadcrumb span[aria-current="page"] {
+  color: #ffffff !important;
+  font-weight: 600 !important;
+}
+
 .reference-homepage .home-site .hero-container.nh-growth-hero .hero-title-hook,
-.home-site .hero-container.nh-growth-hero .hero-title-hook {
+.home-site .hero-container.nh-growth-hero .hero-title-hook,
+.natton-public-site .hero-container.nh-growth-hero .hero-title-hook,
+.natton-public-site .human-hero .hero-topline-stack .hero-title-hook,
+.natton-public-site .product-hero .hero-topline-stack .hero-title-hook,
+.natton-public-site .pb-enhanced-hero .hero-topline-stack .hero-title-hook,
+.natton-public-site .resource-contact-intro .hero-title-hook {
   display: inline-flex !important;
   align-items: center !important;
+  width: fit-content !important;
+  max-width: 100% !important;
   gap: 8px !important;
-  margin: 0 0 22px 0 !important;
+  margin: 0 0 14px 0 !important;
   padding: 7px 16px !important;
   border-radius: 999px !important;
   background: #ffffff !important;
@@ -740,11 +909,33 @@ body {
   letter-spacing: 0.06em !important;
   line-height: 1.3 !important;
   text-align: left !important;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.24);
+  text-transform: uppercase !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+  border: 1px solid color-mix(in srgb, var(--nd-button-background, #146577) 18%, transparent);
+}
+
+.natton-public-site .hero-topline-stack {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 0 !important;
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+}
+
+.natton-public-site .human-hero .hero-topline,
+.natton-public-site .product-hero .hero-topline {
+  align-items: flex-start !important;
+}
+
+.natton-public-site .human-hero .hero-topline-stack .breadcrumb,
+.natton-public-site .product-hero .hero-topline-stack .breadcrumb {
+  margin: 0 !important;
 }
 
 .reference-homepage .home-site .hero-container.nh-growth-hero .hero-subtitle,
-.home-site .hero-container.nh-growth-hero .hero-subtitle {
+.home-site .hero-container.nh-growth-hero .hero-subtitle,
+.natton-public-site .hero-container.nh-growth-hero .hero-subtitle {
   margin: 0 0 22px 0 !important;
   max-width: 100% !important;
   text-align: left !important;
@@ -756,14 +947,16 @@ body {
 }
 
 .reference-homepage .home-site .hero-container.nh-growth-hero .hero-subtitle > span,
-.home-site .hero-container.nh-growth-hero .hero-subtitle > span {
+.home-site .hero-container.nh-growth-hero .hero-subtitle > span,
+.natton-public-site .hero-container.nh-growth-hero .hero-subtitle > span {
   white-space: normal !important;
 }
 
 .reference-homepage .home-site .hero-container.nh-growth-hero .hero-description,
-.home-site .hero-container.nh-growth-hero .hero-description {
+.home-site .hero-container.nh-growth-hero .hero-description,
+.natton-public-site .hero-container.nh-growth-hero .hero-description {
   margin: 0 0 32px 0 !important;
-  max-width: 530px !important;
+  max-width: 560px !important;
   text-align: left !important;
   font-size: clamp(0.96rem, 1.15vw, 1.08rem) !important;
   line-height: 1.68 !important;
@@ -771,7 +964,8 @@ body {
 }
 
 .reference-homepage .home-site .hero-container.nh-growth-hero .hero-cta-group,
-.home-site .hero-container.nh-growth-hero .hero-cta-group {
+.home-site .hero-container.nh-growth-hero .hero-cta-group,
+.natton-public-site .hero-container.nh-growth-hero .hero-cta-group {
   display: flex !important;
   flex-wrap: wrap !important;
   align-items: center !important;
@@ -781,28 +975,32 @@ body {
 
 /* Override @layer public-button-style !important rules inside the same layer */
 @layer public-button-style {
-  .natton-public-site .home-site .hero-container.nh-growth-hero .hero-cta-group :is(.btn-primary, .btn-secondary) {
+  .natton-public-site .hero-container.nh-growth-hero .hero-cta-group :is(.btn-primary, .btn-secondary) {
     border-radius: 10px !important;
     min-height: 48px !important;
     padding: 13px 24px !important;
     font-size: 0.94rem !important;
     font-weight: 600 !important;
     width: auto !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    text-decoration: none !important;
   }
 
-  .natton-public-site .home-site .hero-container.nh-growth-hero .hero-cta-group .btn-primary:not(:disabled) {
+  .natton-public-site .hero-container.nh-growth-hero .hero-cta-group .btn-primary:not(:disabled) {
     background: var(--nd-button-background, #146577) !important;
     border: 1px solid var(--nd-button-background, #146577) !important;
     color: #ffffff !important;
     box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28) !important;
   }
 
-  .natton-public-site .home-site .hero-container.nh-growth-hero .hero-cta-group .btn-primary:not(:disabled):hover {
+  .natton-public-site .hero-container.nh-growth-hero .hero-cta-group .btn-primary:not(:disabled):hover {
     background: var(--nd-button-background-active, #104c5a) !important;
     border-color: var(--nd-button-background-active, #104c5a) !important;
   }
 
-  .natton-public-site .home-site .hero-container.nh-growth-hero .hero-cta-group .btn-secondary:not(:disabled) {
+  .natton-public-site .hero-container.nh-growth-hero .hero-cta-group .btn-secondary:not(:disabled) {
     background: rgba(15, 28, 52, 0.52) !important;
     border: 1px solid rgba(255, 255, 255, 0.36) !important;
     color: #ffffff !important;
@@ -810,40 +1008,184 @@ body {
     backdrop-filter: blur(10px) !important;
   }
 
-  .natton-public-site .home-site .hero-container.nh-growth-hero .hero-cta-group .btn-secondary:not(:disabled):hover {
+  .natton-public-site .hero-container.nh-growth-hero .hero-cta-group .btn-secondary:not(:disabled):hover {
     background: rgba(255, 255, 255, 0.14) !important;
     border-color: rgba(255, 255, 255, 0.64) !important;
   }
 }
 
-@media (max-width: 760px) {
+/* Mobile & Tablet: stack hero images visibly above content across the ENTIRE site */
+@media (max-width: 900px) {
   .reference-homepage .home-site .hero-container.nh-growth-hero,
-  .home-site .hero-container.nh-growth-hero {
-    min-height: 460px !important;
-    padding: 44px 20px !important;
-    align-items: center !important;
+  .home-site .hero-container.nh-growth-hero,
+  .natton-public-site .hero-container.nh-growth-hero {
+    display: block !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    background-color: #041737 !important;
+  }
+
+  .reference-homepage .home-site .hero-container.nh-growth-hero .nh-growth-hero-image,
+  .home-site .hero-container.nh-growth-hero .nh-growth-hero-image,
+  .natton-public-site .hero-container.nh-growth-hero .nh-growth-hero-image {
+    position: relative !important;
+    inset: auto !important;
+    z-index: 1 !important;
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 16 / 9 !important;
+    object-fit: cover !important;
+    object-position: center 22% !important;
   }
 
   .reference-homepage .home-site .hero-container.nh-growth-hero::before,
-  .home-site .hero-container.nh-growth-hero::before {
+  .home-site .hero-container.nh-growth-hero::before,
+  .natton-public-site .hero-container.nh-growth-hero::before {
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 16 / 9 !important;
+    z-index: 2 !important;
     background: linear-gradient(
       180deg,
-      rgba(6, 20, 48, 0.82) 0%,
-      rgba(6, 20, 48, 0.88) 65%,
-      rgba(6, 20, 48, 0.94) 100%
+      rgba(4, 23, 55, 0) 55%,
+      rgba(4, 23, 55, 0.65) 85%,
+      #041737 100%
     ) !important;
   }
 
+  .reference-homepage .home-site .hero-container.nh-growth-hero .hero-content,
+  .home-site .hero-container.nh-growth-hero .hero-content,
+  .natton-public-site .hero-container.nh-growth-hero .hero-content {
+    position: relative !important;
+    z-index: 3 !important;
+    width: 100% !important;
+    padding: 20px 20px 36px !important;
+    text-align: left !important;
+  }
+
+  .reference-homepage .home-site .hero-container.nh-growth-hero .hero-text-section,
+  .home-site .hero-container.nh-growth-hero .hero-text-section,
+  .natton-public-site .hero-container.nh-growth-hero .hero-text-section {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
   .reference-homepage .home-site .hero-container.nh-growth-hero .hero-subtitle,
-  .home-site .hero-container.nh-growth-hero .hero-subtitle {
-    font-size: clamp(1.85rem, 7.6vw, 2.55rem) !important;
+  .home-site .hero-container.nh-growth-hero .hero-subtitle,
+  .natton-public-site .hero-container.nh-growth-hero .hero-subtitle {
+    font-size: clamp(1.8rem, 7vw, 2.55rem) !important;
+    margin-bottom: 14px !important;
+  }
+
+  .reference-homepage .home-site .hero-container.nh-growth-hero .hero-description,
+  .home-site .hero-container.nh-growth-hero .hero-description,
+  .natton-public-site .hero-container.nh-growth-hero .hero-description {
+    margin-bottom: 24px !important;
+  }
+}
+
+@media (max-width: 980px) {
+  .natton-public-site .realism-theme .human-hero,
+  .reference-public .realism-theme .human-hero {
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+    padding: 0 0 28px 0 !important;
+  }
+
+  .natton-public-site .realism-theme .human-hero-backdrop,
+  .reference-public .realism-theme .human-hero-backdrop {
+    order: 0 !important;
+    position: relative !important;
+    inset: auto !important;
+    top: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    z-index: 1 !important;
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 16 / 9 !important;
+    overflow: hidden !important;
+  }
+
+  .natton-public-site .realism-theme .human-hero-backdrop > img,
+  .reference-public .realism-theme .human-hero-backdrop > img {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: center 22% !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+
+  .natton-public-site .realism-theme .human-hero-shade,
+  .reference-public .realism-theme .human-hero-shade {
+    display: none !important;
+  }
+
+  .natton-public-site .realism-theme .human-hero > .container,
+  .reference-public .realism-theme .human-hero > .container {
+    order: 1 !important;
+    padding-top: 20px !important;
+  }
+
+  .natton-public-site .realism-theme .human-hero .hero-topline,
+  .reference-public .realism-theme .human-hero .hero-topline {
+    padding-top: 0 !important;
+    flex-wrap: wrap !important;
+    gap: 12px !important;
+    align-items: flex-start !important;
+  }
+
+  .natton-public-site .realism-theme .human-hero-layout,
+  .natton-public-site .realism-theme .hero-treatment-editorial .human-hero-layout,
+  .reference-public .realism-theme .human-hero-layout,
+  .reference-public .realism-theme .hero-treatment-editorial .human-hero-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 24px !important;
+    padding: 14px 0 0 !important;
+    min-height: 0 !important;
+  }
+
+  .natton-public-site .realism-theme .human-hero-copy,
+  .reference-public .realism-theme .human-hero-copy {
+    max-width: 100% !important;
+    padding-bottom: 0 !important;
+  }
+
+  .natton-public-site .realism-theme .human-hero-stage,
+  .reference-public .realism-theme .human-hero-stage {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 220px !important;
+    margin-left: 0 !important;
+  }
+
+  .natton-public-site .realism-theme .hero-illustration-note,
+  .reference-public .realism-theme .hero-illustration-note {
+    position: static !important;
+    order: 2 !important;
+    display: block !important;
+    margin: 14px 20px 0 !important;
+    text-align: right !important;
   }
 }
 
 @layer public-button-style {
   @media (max-width: 520px) {
-    .natton-public-site .home-site .hero-container.nh-growth-hero .hero-cta-group :is(.btn-primary, .btn-secondary) {
+    .natton-public-site .hero-container.nh-growth-hero .hero-cta-group :is(.btn-primary, .btn-secondary) {
       width: 100% !important;
+      justify-content: center !important;
     }
   }
 }
@@ -1487,6 +1829,1361 @@ section.sx-marquee {
 .natton-public-site .reference-public .service-page :is(.service-hero-description, .service-section-title > p, .service-glass-card p, .wd-depth-card p, .wd-fold-body p, .wd-platform-card p, .service-closing-panel p, .service-faq-list details > p) {
   color: var(--nd-body) !important;
 }
+
+/* ==========================================================================
+   Contact Us — Compact header (no hero banner), Clean Form Layout & Alignment,
+   Google Map Iframe Card, and "What happens next" 3 cards in ONE row
+   ========================================================================== */
+.natton-public-site .resource-contact-intro {
+  padding: clamp(28px, 3.5vw, 44px) 0 18px !important;
+  border-bottom: 1px solid var(--nd-divider);
+}
+
+.natton-public-site .resource-contact-intro > .container {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.natton-public-site .resource-contact-intro .breadcrumb {
+  margin: 0 0 8px 0 !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+.natton-public-site .resource-contact-intro h1 {
+  margin: 10px 0 12px 0 !important;
+  font-size: clamp(1.9rem, 3.2vw, 2.75rem) !important;
+  line-height: 1.12 !important;
+  color: var(--nd-heading) !important;
+}
+
+.natton-public-site .resource-contact-intro p:not(.hero-title-hook) {
+  max-width: 68ch;
+  margin: 0 !important;
+  color: var(--nd-body) !important;
+  line-height: 1.65;
+}
+
+/* Contact Grid & Form Alignment + Wider Labels */
+.natton-public-site .home-site .resource-site .resource-contact-grid,
+.natton-public-site .resource-site .resource-contact-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.55fr) minmax(300px, 0.9fr) !important;
+  gap: 32px !important;
+  align-items: stretch !important;
+}
+
+.natton-public-site .home-site .resource-site .resource-enquiry-form,
+.natton-public-site .resource-site .resource-enquiry-form {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: clamp(24px, 3vw, 36px) !important;
+  border-radius: 16px !important;
+  box-sizing: border-box !important;
+}
+
+.natton-public-site .home-site .resource-site .resource-contact-details,
+.natton-public-site .resource-site .resource-contact-details {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: clamp(24px, 3vw, 34px) !important;
+  border-radius: 16px !important;
+  box-sizing: border-box !important;
+}
+
+.natton-public-site .home-site .resource-site .resource-enquiry-controls,
+.natton-public-site .resource-site .resource-enquiry-controls {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 20px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+.natton-public-site .home-site .resource-site .resource-enquiry-form .resource-field-grid,
+.natton-public-site .resource-site .resource-enquiry-form .resource-field-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 20px 24px !important;
+  align-items: end !important;
+  width: 100% !important;
+}
+
+.natton-public-site .home-site .resource-site .resource-enquiry-form .resource-field,
+.natton-public-site .resource-site .resource-enquiry-form .resource-field {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-end !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  gap: 8px !important;
+  box-sizing: border-box !important;
+}
+
+.natton-public-site .home-site .resource-site .resource-enquiry-form .resource-field > span,
+.natton-public-site .resource-site .resource-enquiry-form .resource-field > span {
+  display: flex !important;
+  align-items: baseline !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: 22px !important;
+  font-size: 0.875rem !important;
+  font-weight: 650 !important;
+  line-height: 1.4 !important;
+  color: var(--nd-heading) !important;
+}
+
+.natton-public-site .home-site .resource-site .resource-enquiry-form .resource-field > span small,
+.natton-public-site .resource-site .resource-enquiry-form .resource-field > span small {
+  font-size: 0.72rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.02em;
+  color: var(--nd-body) !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+
+.natton-public-site .home-site .resource-site .resource-enquiry-form :is(input:not([type="checkbox"]), select, textarea),
+.natton-public-site .resource-site .resource-enquiry-form :is(input:not([type="checkbox"]), select, textarea) {
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 48px !important;
+  padding: 12px 14px !important;
+  border-radius: 8px !important;
+  font-size: 0.94rem !important;
+  box-sizing: border-box !important;
+}
+
+.natton-public-site .home-site .resource-site .resource-enquiry-form .resource-contact-fields,
+.natton-public-site .resource-site .resource-enquiry-form .resource-contact-fields {
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 20px 22px !important;
+  border-radius: 12px !important;
+  box-sizing: border-box !important;
+}
+
+.natton-public-site .home-site .resource-site .resource-enquiry-form .resource-enquiry-extra,
+.natton-public-site .resource-site .resource-enquiry-form .resource-enquiry-extra {
+  width: 100% !important;
+  margin: 0 !important;
+  padding-top: 18px !important;
+}
+
+.natton-public-site .home-site .resource-site .resource-enquiry-form .resource-consent,
+.natton-public-site .resource-site .resource-enquiry-form .resource-consent {
+  margin: 2px 0 0 0 !important;
+  align-items: flex-start !important;
+  gap: 12px !important;
+  font-size: 0.84rem !important;
+  line-height: 1.55 !important;
+}
+
+.natton-public-site .home-site .resource-site .resource-enquiry-form button[type="submit"].resource-primary,
+.natton-public-site .resource-site .resource-enquiry-form button[type="submit"].resource-primary {
+  align-self: flex-start !important;
+  min-height: 48px !important;
+  padding: 12px 26px !important;
+  border-radius: 10px !important;
+  font-size: 0.95rem !important;
+  font-weight: 600 !important;
+}
+
+@media (max-width: 1024px) {
+  .natton-public-site .home-site .resource-site .resource-contact-grid,
+  .natton-public-site .resource-site .resource-contact-grid {
+    grid-template-columns: 1fr !important;
+    gap: 24px !important;
+  }
+}
+
+@media (max-width: 720px) {
+  .natton-public-site .home-site .resource-site .resource-enquiry-form .resource-field-grid,
+  .natton-public-site .resource-site .resource-enquiry-form .resource-field-grid {
+    grid-template-columns: 1fr !important;
+    align-items: stretch !important;
+    gap: 16px !important;
+  }
+
+  .natton-public-site .home-site .resource-site .resource-enquiry-form button[type="submit"].resource-primary,
+  .natton-public-site .resource-site .resource-enquiry-form button[type="submit"].resource-primary {
+    width: 100% !important;
+  }
+}
+
+.nd-contact-map-section {
+  margin-top: 32px;
+}
+
+.nd-contact-map-card {
+  border-radius: 20px;
+  border: 1px solid var(--nd-divider);
+  background: var(--nd-surface);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.nd-contact-map-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.nd-contact-map-header h3 {
+  margin: 4px 0 0 0 !important;
+  font-size: 1.15rem !important;
+  color: var(--nd-heading) !important;
+}
+
+.nd-contact-map-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--nd-divider);
+  background: var(--nd-canvas-alt);
+  color: var(--nd-heading) !important;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.nd-contact-map-link:hover {
+  border-color: var(--nd-action);
+}
+
+.nd-contact-map-canvas {
+  width: 100%;
+  height: 450px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--nd-divider);
+  background: var(--nd-canvas-alt);
+}
+
+.nd-contact-map-canvas iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+@media (max-width: 680px) {
+  .natton-public-site .resource-contact-intro {
+    padding: 24px 0 18px !important;
+  }
+
+  .natton-public-site .resource-contact-intro h1 {
+    font-size: clamp(1.65rem, 6.4vw, 2.2rem) !important;
+  }
+
+  .natton-public-site .home-site .resource-site .resource-enquiry-form,
+  .natton-public-site .resource-site .resource-enquiry-form,
+  .natton-public-site .home-site .resource-site .resource-contact-details,
+  .natton-public-site .resource-site .resource-contact-details {
+    padding: 20px 16px !important;
+    border-radius: 14px !important;
+  }
+
+  .natton-public-site .home-site .resource-site .resource-enquiry-form .resource-contact-fields,
+  .natton-public-site .resource-site .resource-enquiry-form .resource-contact-fields {
+    padding: 16px 14px !important;
+  }
+
+  .natton-public-site .home-site .resource-site .resource-enquiry-form .resource-field > span,
+  .natton-public-site .resource-site .resource-enquiry-form .resource-field > span {
+    flex-wrap: wrap !important;
+    gap: 4px 10px !important;
+  }
+
+  .natton-public-site .home-site .resource-site .resource-contact-details h3,
+  .natton-public-site .resource-site .resource-contact-details h3 {
+    font-size: 1.5rem !important;
+  }
+
+  .natton-public-site .home-site .resource-site .resource-contact-routes > a,
+  .natton-public-site .resource-site .resource-contact-routes > a {
+    padding: 14px 15px !important;
+    gap: 6px 10px !important;
+  }
+
+  .nd-contact-map-section {
+    margin-top: 24px;
+  }
+
+  .nd-contact-map-card {
+    padding: 16px;
+    border-radius: 14px;
+  }
+
+  .nd-contact-map-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .nd-contact-map-link {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .nd-contact-map-canvas {
+    height: 300px;
+  }
+}
+
+.nd-contact-map-address {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--nd-body);
+}
+
+/* Keep "What happens next" 3 cards in ONE horizontal row on desktop, stack cleanly on mobile */
+.natton-public-site .resource-site #next-steps .resource-company-three,
+.natton-public-site .home-site .resource-site #next-steps .resource-company-three {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 20px !important;
+  align-items: stretch !important;
+}
+
+.natton-public-site .resource-site #next-steps .resource-company-three > .resource-info-card {
+  height: 100% !important;
+  min-width: 0 !important;
+}
+
+@media (max-width: 900px) {
+  .natton-public-site .resource-site #next-steps .resource-company-three,
+  .natton-public-site .home-site .resource-site #next-steps .resource-company-three {
+    grid-template-columns: 1fr !important;
+    overflow-x: visible !important;
+    gap: 16px !important;
+    padding-bottom: 0 !important;
+  }
+}
+
+.nh-hero-cues {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  list-style: none;
+  margin: 22px 0 0 0;
+  padding: 0;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.nh-hero-cues li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nh-hero-cues li::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #38bdf8;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   HOW WE CAN HELP — Interactive 4-Spread Offering Book (from reference site)
+   ========================================================================== */
+:where(.reference-homepage) .home-refresh .nh-ways,
+.reference-homepage .nh-ways,
+.home-site .nh-ways {
+  background: var(--nd-canvas-alt);
+}
+
+.reference-homepage .nh-offering-book {
+  position: relative;
+  --nh-book-top: 105px;
+  --nh-book-height: 600px;
+  --nh-book-travel: 2100px;
+  color: var(--nd-heading);
+}
+
+.reference-homepage .nh-book-index {
+  display: none;
+}
+
+.reference-homepage .nh-book-volume {
+  display: grid;
+  gap: 28px;
+}
+
+.reference-homepage .nh-book-spread {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--nd-divider);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--item-paper, var(--nd-surface));
+  color: var(--nd-heading);
+}
+
+.reference-homepage .nh-book-leaf {
+  min-width: 0;
+  padding: 30px;
+  background: var(--item-paper, var(--nd-surface));
+  display: flex;
+  flex-direction: column;
+}
+
+.reference-homepage .nh-book-leaf--left {
+  gap: 20px;
+}
+
+.reference-homepage .nh-book-eyebrow {
+  margin: 0 0 12px !important;
+  font-size: 11px !important;
+  line-height: 1.6 !important;
+  letter-spacing: 0.08em;
+  font-weight: 650;
+  color: var(--nd-body);
+  max-width: none !important;
+}
+
+.reference-homepage .nh-book-spread h3 {
+  margin: 0 0 14px !important;
+  font-size: clamp(30px, 2.7vw, 39px) !important;
+  line-height: 1.12 !important;
+  letter-spacing: -0.035em;
+  font-weight: 650 !important;
+  color: var(--nd-heading);
+}
+
+.reference-homepage .nh-book-description {
+  margin: 0 !important;
+  max-width: none !important;
+  font-size: 16px !important;
+  line-height: 1.6 !important;
+  text-align: left;
+  color: var(--nd-body);
+}
+
+.reference-homepage .nh-book-image {
+  margin: 0;
+  min-height: 200px;
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--item-tint, var(--nd-inset));
+}
+
+.reference-homepage .nh-book-image img {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 65% center;
+}
+
+.reference-homepage .nh-book-leaf--right h4 {
+  font-size: 24px;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--nd-heading);
+  margin: 0 0 20px;
+}
+
+.reference-homepage .nh-book-options {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 18px;
+  padding: 0;
+  margin: 0 0 20px;
+}
+
+.reference-homepage .nh-book-options li {
+  min-width: 0;
+  border-top: 1px solid var(--nd-divider);
+}
+
+.reference-homepage .nh-book-options a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 46px;
+  padding: 9px 0;
+  color: var(--nd-heading);
+  font-size: 14px;
+  line-height: 1.45;
+  text-decoration: none;
+}
+
+.reference-homepage .nh-book-options a svg {
+  flex-shrink: 0;
+  color: var(--nd-link);
+}
+
+.reference-homepage .nh-book-options a:hover {
+  color: var(--nd-heading);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.reference-homepage .nh-book-leaf footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: auto;
+  padding-top: 18px;
+  border-top: 1px solid var(--nd-divider);
+}
+
+.reference-homepage .nh-book-destination {
+  display: inline-flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 44px;
+  font-size: 15px;
+  line-height: 1.4;
+  font-weight: 650;
+  color: var(--nd-heading);
+  text-decoration: none;
+}
+
+.reference-homepage .nh-book-destination:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.reference-homepage .nh-book-folio {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--nd-heading);
+  white-space: nowrap;
+}
+
+.reference-homepage .nh-offering-book :focus-visible {
+  outline: 3px solid var(--nd-focus);
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+
+.reference-homepage .nh-book-announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.reference-homepage .nh-offering-book[data-mode="book"] {
+  height: calc(var(--nh-book-travel) + var(--nh-book-height) + 58px);
+}
+
+.reference-homepage .nh-offering-book[data-mode="book"] .nh-book-sticky {
+  position: sticky;
+  top: var(--nh-book-top);
+}
+
+.reference-homepage .nh-offering-book[data-mode="book"] .nh-book-index {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+  position: relative;
+  z-index: 10;
+}
+
+.natton-public-site .reference-homepage .nh-book-index button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--nd-control-border, var(--nd-divider)) !important;
+  border-radius: 5px;
+  background: var(--nd-surface) !important;
+  color: var(--nd-heading) !important;
+  font-size: 13px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.natton-public-site .reference-homepage .nh-book-index button > span {
+  font-size: 10px;
+  color: inherit !important;
+  opacity: 1;
+}
+
+.natton-public-site .reference-homepage .nh-book-index button[aria-pressed="true"] {
+  background: var(--nd-action) !important;
+  color: var(--nd-action-text) !important;
+  border-color: var(--nd-action) !important;
+  box-shadow: inset 0 -3px 0 var(--nd-violet);
+}
+
+.natton-public-site .reference-homepage .nh-book-index button:hover {
+  border-color: var(--nd-action) !important;
+}
+
+.reference-homepage .nh-offering-book[data-mode="book"] .nh-book-volume {
+  height: var(--nh-book-height);
+  display: block;
+  position: relative;
+  perspective: 8000px;
+  transform-style: preserve-3d;
+  background: var(--nd-surface);
+  border-radius: 3px;
+  box-shadow:
+    0 18px 30px color-mix(in srgb, var(--nd-shadow) 14.5%, transparent),
+    0 2px 3px color-mix(in srgb, var(--nd-shadow) 14.1%, transparent);
+}
+
+.reference-homepage .nh-offering-book[data-mode="book"] .nh-book-volume::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  right: -6px;
+  bottom: -8px;
+  left: 6px;
+  background: repeating-linear-gradient(var(--nd-surface) 0 1px, var(--nd-surface) 1px 3px);
+  border: 1px solid var(--nd-divider);
+  transform: translateZ(-2px);
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+.reference-homepage .nh-offering-book[data-mode="book"] .nh-book-volume::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - 8px);
+  top: 0;
+  bottom: 0;
+  width: 16px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--nd-surface) 0%, transparent),
+    color-mix(in srgb, var(--nd-surface) 14.5%, transparent) 42%,
+    color-mix(in srgb, var(--nd-surface) 31.4%, transparent) 50%,
+    color-mix(in srgb, var(--nd-surface) 7.1%, transparent) 60%,
+    color-mix(in srgb, var(--nd-surface) 0%, transparent)
+  );
+  z-index: 8;
+  pointer-events: none;
+}
+
+.reference-homepage .nh-offering-book[data-mode="book"] .nh-book-spread {
+  display: contents;
+}
+
+.reference-homepage .nh-offering-book[data-mode="book"] .nh-book-leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  padding: 26px 30px;
+  border: 1px solid var(--nd-divider);
+  backface-visibility: hidden;
+  transition: none;
+}
+
+.reference-homepage .nh-offering-book[data-mode="book"] .nh-book-leaf--left {
+  left: 0;
+  transform-origin: 100% 50%;
+  background: linear-gradient(90deg, var(--item-paper, var(--nd-surface)) 92%, var(--nd-surface));
+  border-radius: 3px 0 0 3px;
+}
+
+.reference-homepage .nh-offering-book[data-mode="book"] .nh-book-leaf--right {
+  left: 50%;
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, var(--nd-surface), var(--item-paper, var(--nd-surface)) 8%);
+  border-radius: 0 3px 3px 0;
+}
+
+.reference-homepage .nh-offering-book[data-mode="book"] .nh-book-image {
+  min-height: 140px;
+}
+
+@media (min-width: 1100px) and (max-height: 800px) {
+  .reference-homepage .nh-offering-book[data-mode="book"] .nh-book-leaf {
+    padding: 22px 26px;
+  }
+  .reference-homepage .nh-offering-book[data-mode="book"] .nh-book-spread h3 {
+    font-size: 32px !important;
+  }
+  .reference-homepage .nh-offering-book[data-mode="book"] .nh-book-description {
+    font-size: 15px !important;
+    line-height: 1.55 !important;
+  }
+  .reference-homepage .nh-offering-book[data-mode="book"] .nh-book-options a {
+    min-height: 42px;
+    font-size: 13px;
+    padding-block: 8px;
+  }
+  .reference-homepage .nh-offering-book[data-mode="book"] .nh-book-leaf--right h4 {
+    font-size: 22px;
+    margin-bottom: 16px;
+  }
+  .reference-homepage .nh-offering-book[data-mode="book"] .nh-book-options {
+    margin-bottom: 14px;
+  }
+}
+
+@media (max-width: 760px) {
+  .reference-homepage .nh-book-spread {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .reference-homepage .nh-book-leaf {
+    padding: 24px;
+  }
+  .reference-homepage .nh-book-leaf--left {
+    padding-bottom: 0;
+    gap: 22px;
+  }
+  .reference-homepage .nh-book-spread h3 {
+    font-size: 30px !important;
+  }
+  .reference-homepage .nh-book-image {
+    flex: none;
+    height: 210px;
+  }
+  .reference-homepage .nh-book-options {
+    grid-template-columns: 1fr;
+  }
+  .reference-homepage .nh-book-description {
+    font-size: 15px !important;
+  }
+}
+
+@media (max-width: 360px) {
+  .reference-homepage .nh-book-leaf {
+    padding-inline: 18px;
+  }
+  .reference-homepage .nh-book-spread h3 {
+    font-size: 27px !important;
+  }
+  .reference-homepage .nh-book-image {
+    height: 180px;
+  }
+}
+
+/* ==========================================================================
+   Product Sub-Pages — Restored .pb-enhanced-hero 2-Column Layout, Alignment,
+   White Pill Above Breadcrumbs, & Overview Card Image Sizing
+   ========================================================================== */
+.natton-public-site .page-shell.natton-solutions.product-refresh .pb-enhanced-hero {
+  position: relative;
+  padding-top: 28px !important;
+  overflow: hidden;
+}
+
+.natton-public-site .page-shell.natton-solutions.product-refresh .pb-enhanced-hero > .container {
+  position: relative;
+  z-index: 2;
+}
+
+.natton-public-site .page-shell.natton-solutions.product-refresh .pb-enhanced-hero .pb-hero-topline {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 0 !important;
+  margin-bottom: 18px !important;
+}
+
+.natton-public-site .page-shell.natton-solutions.product-refresh .pb-enhanced-hero .pb-hero-topline .commercial-breadcrumb {
+  margin: 0 !important;
+  padding-top: 0 !important;
+}
+
+.natton-public-site .page-shell.natton-solutions.product-refresh .pb-enhanced-hero :is(.ex-hero-grid, .crm-hero-grid) {
+  display: grid !important;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr) !important;
+  align-items: center !important;
+  gap: clamp(28px, 4vw, 52px) !important;
+  min-height: 0 !important;
+  padding: 18px 0 46px !important;
+}
+
+.natton-public-site .page-shell.natton-solutions.product-refresh .pb-enhanced-hero :is(.ex-hero-copy, .crm-hero-copy) {
+  text-align: left !important;
+  align-items: flex-start !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
+
+.natton-public-site .page-shell.natton-solutions.product-refresh .pb-enhanced-hero :is(.ex-hero-copy, .crm-hero-copy) h1 {
+  font-size: clamp(2.15rem, 3.85vw, 3.6rem) !important;
+  line-height: 1.08 !important;
+  letter-spacing: -0.03em !important;
+  margin: 0 0 18px 0 !important;
+  text-align: left !important;
+}
+
+.natton-public-site .page-shell.natton-solutions.product-refresh .pb-enhanced-hero :is(.ex-hero-copy, .crm-hero-copy) :is(.ex-eyebrow, .crm-eyebrow) {
+  margin-bottom: 14px !important;
+  justify-content: flex-start !important;
+}
+
+.natton-public-site .page-shell.natton-solutions.product-refresh .pb-enhanced-hero :is(.ex-hero-copy, .crm-hero-copy) > p {
+  margin: 0 !important;
+  max-width: 54ch !important;
+  font-size: clamp(0.96rem, 1.1vw, 1.06rem) !important;
+  line-height: 1.72 !important;
+  text-align: left !important;
+}
+
+.natton-public-site .page-shell.natton-solutions.product-refresh .pb-enhanced-hero :is(.ex-actions, .crm-actions) {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 14px !important;
+  margin-top: 26px !important;
+}
+
+@layer public-button-style {
+  .natton-public-site .page-shell.natton-solutions.product-refresh .pb-enhanced-hero :is(.ex-button, .crm-button) {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 12px !important;
+    min-height: 48px !important;
+    padding: 12px 24px !important;
+    border-radius: 10px !important;
+    background: var(--nd-button-background, #146577) !important;
+    border: 1px solid var(--nd-button-background, #146577) !important;
+    color: #ffffff !important;
+    font-size: 0.94rem !important;
+    font-weight: 600 !important;
+    text-decoration: none !important;
+  }
+
+  .natton-public-site .page-shell.natton-solutions.product-refresh .pb-enhanced-hero :is(.ex-button, .crm-button):hover {
+    background: var(--nd-button-background-active, #104c5a) !important;
+    border-color: var(--nd-button-background-active, #104c5a) !important;
+    color: #ffffff !important;
+  }
+}
+
+.natton-public-site .page-shell.natton-solutions.product-refresh .pb-enhanced-hero :is(.ex-quiet-link, .crm-text-link) {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  min-height: 48px !important;
+  padding: 12px 20px !important;
+  border-radius: 10px !important;
+  border: 1px solid var(--nd-divider) !important;
+  color: var(--nd-heading) !important;
+  font-size: 0.92rem !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+}
+
+.natton-public-site .page-shell.natton-solutions.product-refresh .pb-enhanced-hero :is(.ex-hero-reassurance, .crm-hero-reassurance) {
+  justify-content: flex-start !important;
+  margin-top: 22px !important;
+  gap: 12px 22px !important;
+}
+
+.natton-public-site .page-shell.natton-solutions.product-refresh .pb-enhanced-hero .pf-hero-photo {
+  display: block !important;
+  width: 100% !important;
+  aspect-ratio: 16 / 9 !important;
+  margin: 0 !important;
+  border-radius: 20px !important;
+  overflow: hidden !important;
+  border: 1px solid var(--nd-divider) !important;
+  background: var(--nd-surface) !important;
+  box-shadow: 0 22px 54px color-mix(in srgb, var(--nd-shadow) 20%, transparent) !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+.natton-public-site .page-shell.natton-solutions.product-refresh .pb-enhanced-hero .pf-hero-photo img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  aspect-ratio: 16 / 9 !important;
+  object-fit: cover !important;
+  object-position: center 22% !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+@media (max-width: 960px) {
+  .natton-public-site .page-shell.natton-solutions.product-refresh .pb-enhanced-hero :is(.ex-hero-grid, .crm-hero-grid) {
+    grid-template-columns: 1fr !important;
+    gap: 28px !important;
+    padding: 12px 0 36px !important;
+  }
+
+  .natton-public-site .page-shell.natton-solutions.product-refresh .pb-enhanced-hero .pf-hero-photo {
+    max-width: 680px !important;
+  }
+}
+
+@media (max-width: 680px) {
+  .natton-public-site .page-shell.natton-solutions.product-refresh .pb-enhanced-hero {
+    padding-top: 20px !important;
+  }
+
+  .natton-public-site .page-shell.natton-solutions.product-refresh .pb-enhanced-hero :is(.ex-hero-copy, .crm-hero-copy) {
+    width: 100% !important;
+  }
+
+  .natton-public-site .page-shell.natton-solutions.product-refresh .pb-enhanced-hero .pf-hero-photo {
+    border-radius: 14px !important;
+  }
+
+  .natton-public-site .page-shell.natton-solutions.product-refresh .pb-enhanced-hero :is(.ex-hero-bottom, .crm-hero-bottom) {
+    width: 100% !important;
+    flex-wrap: wrap !important;
+    gap: 10px 16px !important;
+    padding: 16px 0 22px !important;
+  }
+}
+
+/* ==========================================================================
+   Products, Solutions, Process & Services — Light & Dark Mode Visibility Fix
+   Fixes invisible/low-contrast text inside card-like <button> elements forced
+   dark-teal by @layer public-button-style, plus aqua pill contrast in Dark Mode,
+   package-count contrast in Light Mode, and Services figcaption contrast.
+   ========================================================================== */
+@layer public-button-style {
+  /* Ensure solid accent buttons always carry readable text down to <b>, <h3>, <p> */
+  .natton-public-site :is(
+    button,
+    input[type="submit"],
+    input[type="reset"],
+    input[type="button"],
+    [role="button"]
+  ):not(:disabled) :is(b, h3, h4, p, em, label, svg, span, strong, small) {
+    color: inherit !important;
+  }
+
+  /* Product workflow cards (#workflow), AI Agents specialist selectors (#specialists),
+     CRM record/analytics/action cards, delivery stages, Solutions flow steps,
+     and Our Process step buttons — style as crisp themed cards in Light & Dark mode */
+  .natton-public-site .natton-solutions :is(
+    .ex-sequence-steps > button,
+    .ex-option-buttons > button,
+    .crm-record-list > button,
+    .crm-analytics-menu > button,
+    .crm-ai-action-row > button,
+    .delivery-stage,
+    .flow-step
+  ):not(:disabled),
+  .natton-public-site .process-page .process-step-list > button:not(:disabled) {
+    background: var(--nd-surface) !important;
+    border: 1px solid var(--nd-divider) !important;
+    color: var(--nd-heading) !important;
+    border-radius: 16px !important;
+  }
+
+  .natton-public-site .natton-solutions :is(
+    .ex-sequence-steps > button,
+    .ex-option-buttons > button,
+    .crm-record-list > button,
+    .crm-analytics-menu > button,
+    .crm-ai-action-row > button,
+    .delivery-stage,
+    .flow-step
+  ):not(:disabled):is(:hover, :focus-visible),
+  .natton-public-site .process-page .process-step-list > button:not(:disabled):is(:hover, :focus-visible) {
+    border-color: var(--nd-action) !important;
+    background: color-mix(in srgb, var(--nd-action) 8%, var(--nd-surface)) !important;
+    color: var(--nd-heading) !important;
+  }
+
+  .natton-public-site .natton-solutions :is(
+    .ex-sequence-steps > button,
+    .ex-option-buttons > button,
+    .crm-record-list > button,
+    .crm-analytics-menu > button,
+    .crm-ai-action-row > button,
+    .delivery-stage,
+    .flow-step
+  ):not(:disabled):is(.selected, .active, .is-selected, .is-picked, [aria-pressed="true"], [aria-selected="true"]),
+  .natton-public-site .process-page .process-step-list > button:not(:disabled)[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--nd-action) 14%, var(--nd-surface)) !important;
+    border: 1.5px solid var(--nd-action) !important;
+    color: var(--nd-heading) !important;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--nd-action) 25%, transparent) !important;
+  }
+
+  .natton-public-site .natton-solutions :is(
+    .ex-sequence-steps > button,
+    .ex-option-buttons > button,
+    .crm-record-list > button,
+    .crm-analytics-menu > button,
+    .crm-ai-action-row > button,
+    .delivery-stage,
+    .flow-step
+  ):not(:disabled) :is(h3, h4, b, strong),
+  .natton-public-site .process-page .process-step-list > button:not(:disabled) :is(h3, h4, b, strong) {
+    color: var(--nd-heading) !important;
+  }
+
+  .natton-public-site .natton-solutions :is(
+    .ex-sequence-steps > button,
+    .ex-option-buttons > button,
+    .crm-record-list > button,
+    .crm-analytics-menu > button,
+    .crm-ai-action-row > button,
+    .delivery-stage,
+    .flow-step
+  ):not(:disabled) :is(p, small, .delivery-stage-descr),
+  .natton-public-site .process-page .process-step-list > button:not(:disabled) :is(p, small) {
+    color: var(--nd-body) !important;
+    opacity: 1 !important;
+  }
+
+  .natton-public-site .natton-solutions :is(.ex-sequence-steps > button > span, .ex-sequence-steps > button > .icon):not(:disabled) {
+    color: var(--nd-action) !important;
+  }
+
+  /* CRM calendar day cells inside #crm-automation / campaign preview */
+  .natton-public-site .natton-solutions .crm-calendar button:not(:disabled) {
+    background: var(--nd-surface) !important;
+    border: 1px solid var(--nd-divider) !important;
+    color: var(--nd-heading) !important;
+    border-radius: 10px !important;
+  }
+
+  .natton-public-site .natton-solutions .crm-calendar button:not(:disabled):is(.selected, .active, .is-selected, [aria-pressed="true"]) {
+    background: var(--nd-button-background, #146577) !important;
+    border-color: var(--nd-button-background, #146577) !important;
+    color: #ffffff !important;
+  }
+
+  .natton-public-site .natton-solutions .crm-calendar button:not(:disabled):is(.selected, .active, .is-selected, [aria-pressed="true"]) :is(b, span, small) {
+    color: #ffffff !important;
+  }
+}
+
+/* Product sections & modules: crisp Light & Dark paragraph readability */
+.natton-public-site .natton-solutions :is(
+  .ex-overview,
+  .ex-capabilities,
+  .ex-feature,
+  .ex-cases,
+  .ex-connections,
+  .ex-delivery,
+  .ex-faq,
+  .crm-section,
+  .pf-journey
+) :is(h2, h3, h4) {
+  color: var(--nd-heading);
+}
+
+.natton-public-site .natton-solutions :is(
+  .ex-overview,
+  .ex-capabilities,
+  .ex-feature,
+  .ex-cases,
+  .ex-connections,
+  .ex-delivery,
+  .ex-faq,
+  .crm-section,
+  .pf-journey
+) p {
+  color: var(--nd-body);
+}
+
+.natton-public-site .natton-solutions .ex-sequence-steps > button h3 {
+  color: var(--nd-heading) !important;
+}
+
+.natton-public-site .natton-solutions .ex-sequence-steps > button p {
+  color: var(--nd-body) !important;
+}
+
+.natton-public-site .natton-solutions .ex-module,
+.natton-public-site .natton-solutions .crm-module {
+  background: var(--nd-surface);
+  border-color: var(--nd-divider);
+}
+
+.natton-public-site .natton-solutions .ex-module h3,
+.natton-public-site .natton-solutions .crm-module h3 {
+  color: var(--nd-heading) !important;
+}
+
+.natton-public-site .natton-solutions .ex-module p,
+.natton-public-site .natton-solutions .crm-module p {
+  color: var(--nd-body) !important;
+}
+
+/* Fix Light Mode white-on-white package count & Dark Mode white-on-aqua badges */
+.natton-public-site .page-shell .package-count {
+  color: var(--nd-heading) !important;
+  background: var(--nd-inset) !important;
+  border-color: var(--nd-divider) !important;
+}
+
+html[data-natton-theme="dark"] .natton-public-site .natton-solutions :is(
+  .ex-queue-card .available,
+  .ex-catalogue-art.art-0 small,
+  .ex-rich-carousel-card small
+) {
+  color: #06182c !important;
+  font-weight: 700 !important;
+}
+
+html[data-natton-theme="dark"] .natton-public-site .page-shell .compare-layout :is(.generic-button, .specific-button) {
+  color: #06182c !important;
+  font-weight: 650 !important;
+}
+
+html[data-natton-theme="dark"] .natton-public-site .reference-public .svc-art :is(
+  figcaption,
+  figcaption span,
+  .sv-overline
+) {
+  color: var(--nd-body) !important;
+}
+
+html[data-natton-theme="dark"] .natton-public-site .reference-public .svc-art :is(.sv-ad, .sv-editorial-cover) :is(figcaption, figcaption span, .sv-overline) {
+  color: #fffaf3 !important;
+}
+
+/* ==========================================================================
+   Product Sub-Pages — Connected Capability Set & Sections Mobile Responsiveness
+   ========================================================================== */
+@media (max-width: 760px) {
+  /* Stack Connected Capability Set grids (#capabilities / #crm-capabilities) cleanly to 1 column */
+  .natton-public-site .natton-solutions .ex-module-grid,
+  .natton-public-site .natton-solutions .ex-module-grid.count-6,
+  .natton-public-site .natton-solutions .ex-module-grid.count-8,
+  .natton-public-site .natton-solutions .crm-module-grid {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+
+  .natton-public-site .natton-solutions .ex-module,
+  .natton-public-site .natton-solutions .ex-module.module-0,
+  .natton-public-site .natton-solutions .ex-module.module-1,
+  .natton-public-site .natton-solutions .ex-module-grid.count-8 .module-6,
+  .natton-public-site .natton-solutions .ex-module-grid.count-8 .module-7,
+  .natton-public-site .natton-solutions .crm-module,
+  .natton-public-site .natton-solutions .crm-module.glass-light,
+  .natton-public-site .natton-solutions .crm-module.module-no-0,
+  .natton-public-site .natton-solutions .crm-module.module-no-1,
+  .natton-public-site .natton-solutions .crm-module.module-no-10,
+  .natton-public-site .natton-solutions .crm-module.module-no-11,
+  .natton-public-site .natton-solutions .crm-module-grid > .crm-module:not(.module-no-0):not(.module-no-1):not(.module-no-10):not(.module-no-11) {
+    grid-column: auto !important;
+    min-height: 0 !important;
+    padding: 20px 18px 48px !important;
+    border-radius: 18px !important;
+  }
+
+  .natton-public-site .natton-solutions .ex-module h3,
+  .natton-public-site .natton-solutions .ex-module.module-0 h3,
+  .natton-public-site .natton-solutions .ex-module.module-1 h3,
+  .natton-public-site .natton-solutions .crm-module h3,
+  .natton-public-site .natton-solutions .crm-module-grid > .crm-module:is(.module-no-0, .module-no-1, .module-no-10, .module-no-11) h3 {
+    max-width: 100% !important;
+    font-size: 1.25rem !important;
+    line-height: 1.25 !important;
+    margin-bottom: 8px !important;
+  }
+
+  .natton-public-site .natton-solutions .ex-module p,
+  .natton-public-site .natton-solutions .ex-module.module-0 p,
+  .natton-public-site .natton-solutions .ex-module.module-1 p,
+  .natton-public-site .natton-solutions .crm-module p,
+  .natton-public-site .natton-solutions .crm-module-grid > .crm-module:is(.module-no-0, .module-no-1, .module-no-10, .module-no-11) p {
+    max-width: 100% !important;
+    font-size: 0.92rem !important;
+    line-height: 1.62 !important;
+  }
+
+  .natton-public-site .natton-solutions .crm-module .crm-module-art {
+    position: relative !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: 100% !important;
+    max-width: 240px !important;
+    height: auto !important;
+    margin-top: 14px !important;
+  }
+
+  .natton-public-site .natton-solutions .pb-module-media {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-bottom: 14px !important;
+  }
+
+  .natton-public-site .natton-solutions .pf-record {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .natton-public-site .natton-solutions .pf-record-row {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) auto !important;
+    gap: 8px 10px !important;
+    align-items: center !important;
+  }
+
+  .natton-public-site .natton-solutions .pf-record-row > * {
+    min-width: 0 !important;
+    overflow-wrap: break-word !important;
+  }
+
+  /* Stack workflow cards & product page multi-column grids cleanly */
+  .natton-public-site .natton-solutions .ex-sequence-steps {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+    padding: 18px !important;
+  }
+
+  .natton-public-site .natton-solutions .ex-sequence-steps > button {
+    padding: 20px 18px !important;
+  }
+
+  .natton-public-site .natton-solutions .ex-sequence-steps p {
+    font-size: 0.9rem !important;
+    line-height: 1.6 !important;
+    margin-top: 10px !important;
+  }
+
+  .natton-public-site .natton-solutions :is(
+    .ex-feature-grid,
+    .ex-case-grid,
+    .ex-connections-grid,
+    .ex-delivery-grid,
+    .ex-faq-layout,
+    .crm-overview-grid,
+    .crm-record-layout,
+    .crm-card-grid,
+    .crm-analytics-grid,
+    .crm-automation-grid,
+    .crm-extras-grid,
+    .crm-faq-layout
+  ) {
+    grid-template-columns: 1fr !important;
+    gap: 20px !important;
+  }
+
+  .natton-public-site .natton-solutions .review-platforms.review-platforms-compact {
+    max-width: 100% !important;
+    overflow-x: clip !important;
+  }
+
+  .natton-public-site .natton-solutions .ex-section-head,
+  .natton-public-site .natton-solutions .crm-section-head {
+    max-width: 100% !important;
+  }
+}
+
+/* Keep narrow mobile phones free of cramped 90px–140px inner sub-grids */
+@media (max-width: 560px) {
+  .natton-public-site .natton-solutions :is(
+    .ex-ivr-branches,
+    .ex-option-buttons,
+    .ex-agent-route,
+    .ex-effort-inputs,
+    .ex-connections-grid > div:last-child
+  ) {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+}
+
+/* ==========================================================================
+   Site-Wide Mobile Layout & Overflow Safeguards (Solutions, Industries, Services)
+   ========================================================================== */
+@media (max-width: 760px) {
+  .natton-public-site .page-shell .sx-process-tabs {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .natton-public-site .page-shell .sx-process-tabs > .flow-step {
+    flex: 1 1 calc(50% - 4px) !important;
+    min-width: 0 !important;
+  }
+
+  .natton-public-site .page-shell :is(
+    .service-options.interactive-controls,
+    .journey-track.interactive-controls
+  ) {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    max-width: 100% !important;
+    overflow: visible !important;
+  }
+
+  .natton-public-site .page-shell :is(
+    .service-options.interactive-controls,
+    .journey-track.interactive-controls
+  ) > button {
+    max-width: 100% !important;
+    white-space: normal !important;
+    text-align: left !important;
+  }
+
+  .natton-public-site .service-page .service-section,
+  .natton-public-site .service-page .service-section-frame,
+  .natton-public-site .industry-theme {
+    max-width: 100% !important;
+    overflow-x: clip !important;
+  }
+}
+
+@media (max-width: 560px) {
+  .natton-public-site .page-shell .sx-process-tabs > .flow-step {
+    flex: 1 1 100% !important;
+  }
+
+  .natton-public-site .page-shell :is(
+    .sx-kanban,
+    .context-route,
+    .website-scene,
+    .nd-topic-parts
+  ) {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  .natton-public-site .page-shell .sx-record-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) !important;
+    gap: 8px !important;
+  }
+}
+
+
+
 
 
 

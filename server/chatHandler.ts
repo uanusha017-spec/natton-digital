@@ -425,6 +425,47 @@ export async function handleChatQuestion(params: {
 }): Promise<ChatReply> {
   const q = params.question.trim();
   const wantsAudio = params.includeAudio === true;
+  const cleanShort = q
+    .toLowerCase()
+    .replace(/[!?.~,;:'"()]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  // Instant fast-path for pure greetings, thanks, and farewells
+  let instantAnswer: string | null = null;
+  if (/^(?:hi+|hey+|hello+|helo+|hlo|namaste|good\s+(?:morning|afternoon|evening|day)|greetings)(?:\s+(?:there|team|ai|assistant|natton(?:\s+digital)?))?$/.test(cleanShort)) {
+    instantAnswer =
+      'Hello! Welcome to Natton Digital. Ask me about our digital marketing services, CRM and automation products, free growth tools, or let me know if you want to request a consultation.';
+  } else if (/^(?:thanks|thank\s+you|thx|ty|many\s+thanks|appreciate\s+it)(?:\s+(?:so\s+much|a\s+lot|very\s+much))?$/.test(cleanShort)) {
+    instantAnswer =
+      'You’re welcome! Feel free to ask about our services, AI and CRM solutions, or let me know if you’d like to speak with our team.';
+  } else if (/^(?:bye+|goodbye|see\s+you(?:\s+later)?|take\s+care|have\s+a\s+(?:good|great|nice)\s+day)$/.test(cleanShort)) {
+    instantAnswer =
+      'Thank you for visiting Natton Digital! Feel free to reach out anytime or visit our Contact page whenever you are ready to connect with our team.';
+  }
+
+  if (instantAnswer) {
+    const quickReply: ChatReply = {
+      answer: instantAnswer,
+      sources: [],
+      clarification: false,
+      keepContext: true,
+    };
+    if (wantsAudio) {
+      try {
+        const speech = await synthesizeChatSpeech(instantAnswer);
+        if (speech) {
+          quickReply.audioBase64 = speech.audioBase64;
+          quickReply.audioMimeType = speech.audioMimeType;
+        } else {
+          quickReply.audioFallback = 'browser';
+        }
+      } catch {
+        quickReply.audioFallback = 'browser';
+      }
+    }
+    return quickReply;
+  }
 
   // Strictly block requests asking to fetch or inspect external websites
   if (referencesExternalWebsite(q)) {

@@ -232,6 +232,129 @@ publicRouter.post('/chat/tts', async (req, res) => {
   }
 });
 
+// --- 1b. Public Contact Us Google Map & Geocoding ---
+const CONTACT_OFFICE_ADDRESS =
+  'First Floor, Pride Icon, 37, Gokul Rd, Chaithanya Nagar, Rajendra Nagar, Hubballi, Karnataka 580030, India';
+const CONTACT_MAP_FALLBACK = {
+  formattedAddress: 'First Floor, Pride Icon, 37, Gokul Rd, Chaithanya Nagar, Rajendra Nagar, Hubballi, Karnataka 580030, India',
+  lat: 15.357828,
+  lng: 75.107224,
+  placeId: '',
+};
+let cachedContactGeocode: {
+  expiresAt: number;
+  formattedAddress: string;
+  lat: number;
+  lng: number;
+  placeId: string;
+} | null = null;
+
+async function geocodeContactOffice(apiKey: string) {
+  if (cachedContactGeocode && cachedContactGeocode.expiresAt > Date.now()) {
+    return cachedContactGeocode;
+  }
+
+  let resolved: { formattedAddress: string; lat: number; lng: number; placeId: string } | null = null;
+
+  if (apiKey) {
+    // 1. Try Geocoding API v4
+    try {
+      const v4Url = `https://geocode.googleapis.com/v4/geocode/address/${encodeURIComponent(CONTACT_OFFICE_ADDRESS)}?regionCode=IN`;
+      const res = await fetch(v4Url, {
+        headers: {
+          'X-Goog-Api-Key': apiKey,
+          'X-Goog-Maps-Solution-ID': 'gmp_mcp_codeassist_v1_aistudio',
+        },
+        signal: AbortSignal.timeout(8000),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as {
+          results?: Array<{
+            formattedAddress?: string;
+            placeId?: string;
+            place?: string;
+            location?: { latitude?: number; longitude?: number };
+          }>;
+        };
+        const first = data.results?.[0];
+        const lat = first?.location?.latitude;
+        const lng = first?.location?.longitude;
+        if (typeof lat === 'number' && typeof lng === 'number') {
+          resolved = {
+            formattedAddress: first?.formattedAddress || CONTACT_MAP_FALLBACK.formattedAddress,
+            lat,
+            lng,
+            placeId: String(first?.placeId || (first?.place || '').replace(/^places\//, '') || ''),
+          };
+        }
+      }
+    } catch {
+      // Fallback below
+    }
+
+    // 2. Fallback to standard Geocoding REST endpoint if v4 unavailable
+    if (!resolved) {
+      try {
+        const v1Url = `https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(CONTACT_OFFICE_ADDRESS)}&region=in&key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(v1Url, {
+          headers: { 'X-Goog-Maps-Solution-ID': 'gmp_mcp_codeassist_v1_aistudio' },
+          signal: AbortSignal.timeout(8000),
+        });
+        if (res.ok) {
+          const data = (await res.json()) as {
+            results?: Array<{
+              formatted_address?: string;
+              place_id?: string;
+              geometry?: { location?: { lat?: number; lng?: number } };
+            }>;
+          };
+          const first = data.results?.[0];
+          const lat = first?.geometry?.location?.lat;
+          const lng = first?.geometry?.location?.lng;
+          if (typeof lat === 'number' && typeof lng === 'number') {
+            resolved = {
+              formattedAddress: first?.formatted_address || CONTACT_MAP_FALLBACK.formattedAddress,
+              lat,
+              lng,
+              placeId: String(first?.place_id || ''),
+            };
+          }
+        }
+      } catch {
+        // Fallback below
+      }
+    }
+  }
+
+  const finalGeo = {
+    ...(resolved || CONTACT_MAP_FALLBACK),
+    expiresAt: Date.now() + 1000 * 60 * 60 * 24,
+  };
+  if (resolved) {
+    cachedContactGeocode = finalGeo;
+  }
+  return finalGeo;
+}
+
+publicRouter.get('/public/contact-map', async (_req, res) => {
+  const apiKey = (process.env.VITE_GOOGLE_MAPS_API_KEY || process.env.GOOGLE_MAPS_API_KEY || '').trim();
+  const geo = await geocodeContactOffice(apiKey);
+  const query = geo.placeId
+    ? `https://www.google.com/maps/search/?api=1&query=${geo.lat},${geo.lng}&query_place_id=${encodeURIComponent(geo.placeId)}`
+    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CONTACT_OFFICE_ADDRESS)}`;
+
+  res.json({
+    apiKey,
+    officeName: 'Natton Digital',
+    address: CONTACT_OFFICE_ADDRESS,
+    formattedAddress: geo.formattedAddress,
+    lat: geo.lat,
+    lng: geo.lng,
+    placeId: geo.placeId,
+    googleMapsUrl: query,
+  });
+});
+
 // --- 2. Public Appointment Requests & Lead Capture ---
 const appointmentSchema = z.object({
   requestId: z.string().max(120).optional(),
