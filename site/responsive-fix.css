@@ -1164,11 +1164,57 @@ body {
 
   .natton-public-site .realism-theme .human-hero-stage,
   .reference-public .realism-theme .human-hero-stage {
+    position: relative !important;
     width: 100% !important;
     max-width: 100% !important;
     height: auto !important;
-    min-height: 220px !important;
-    margin-left: 0 !important;
+    min-height: 0 !important;
+    margin: 44px 0 0 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 16px !important;
+    overflow: visible !important;
+  }
+
+  .natton-public-site .realism-theme .human-hero-stage > *,
+  .reference-public .realism-theme .human-hero-stage > * {
+    position: relative !important;
+    inset: auto !important;
+    top: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    margin: 0 !important;
+    transform: none !important;
+    max-width: 100% !important;
+  }
+
+  .natton-public-site .realism-theme .human-hero-stage > * > .human-phone,
+  .reference-public .realism-theme .human-hero-stage > * > .human-phone,
+  .natton-public-site .realism-theme .human-hero-stage .hero-platform,
+  .reference-public .realism-theme .human-hero-stage .hero-platform {
+    position: relative !important;
+    inset: auto !important;
+    top: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    transform: none !important;
+  }
+
+  .natton-public-site .realism-theme .human-hero-stage > .hero-local-story,
+  .reference-public .realism-theme .human-hero-stage > .hero-local-story,
+  .natton-public-site .realism-theme .human-hero-stage > .hero-social-story,
+  .reference-public .realism-theme .human-hero-stage > .hero-social-story {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: flex-start !important;
+    gap: 12px !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
   }
 
   .natton-public-site .realism-theme .hero-illustration-note,
@@ -3405,8 +3451,8 @@ html[data-natton-theme="dark"] .natton-public-site .reference-public .svc-art :i
 .natton-public-site .nh-mob-drawer .nh-mob-acc-trigger,
 .nh-mob-drawer .nh-mob-acc-trigger {
   width: 100% !important;
-  min-height: 58px !important;
-  padding: 11px 8px !important;
+  min-height: 56px !important;
+  padding: 6px 2px !important;
   margin: 0 !important;
   border: 0 !important;
   border-radius: 12px !important;
@@ -3415,18 +3461,60 @@ html[data-natton-theme="dark"] .natton-public-site .reference-public .svc-art :i
   box-shadow: none !important;
   display: flex !important;
   align-items: center !important;
-  gap: 12px !important;
+  gap: 6px !important;
   text-align: left !important;
-  cursor: pointer !important;
   transition: background 0.16s ease !important;
 }
 
-.natton-public-site .nh-mob-drawer .nh-mob-acc-trigger:hover,
-.nh-mob-drawer .nh-mob-acc-trigger:hover,
-.natton-public-site .nh-mob-drawer .nh-mob-acc-item.is-open > .nh-mob-acc-trigger,
-.nh-mob-drawer .nh-mob-acc-item.is-open > .nh-mob-acc-trigger {
-  background: color-mix(in srgb, var(--nd-action) 8%, transparent) !important;
+.natton-public-site .nh-mob-drawer .nh-mob-acc-parent,
+.nh-mob-drawer .nh-mob-acc-parent {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  padding: 5px 6px !important;
+  border-radius: 10px !important;
+  text-decoration: none !important;
   color: var(--nd-heading) !important;
+  cursor: pointer !important;
+}
+
+.natton-public-site .nh-mob-drawer .nh-mob-acc-parent:hover,
+.nh-mob-drawer .nh-mob-acc-parent:hover,
+.natton-public-site .nh-mob-drawer .nh-mob-acc-parent.is-active,
+.nh-mob-drawer .nh-mob-acc-parent.is-active {
+  background: color-mix(in srgb, var(--nd-action) 9%, transparent) !important;
+  color: var(--nd-heading) !important;
+}
+
+.natton-public-site .nh-mob-drawer .nh-mob-acc-toggle,
+.nh-mob-drawer .nh-mob-acc-toggle {
+  flex: 0 0 38px !important;
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  min-height: 38px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  color: var(--nd-muted, var(--nd-body)) !important;
+  box-shadow: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  transition: background 0.16s ease, color 0.16s ease !important;
+}
+
+.natton-public-site .nh-mob-drawer .nh-mob-acc-toggle:hover,
+.nh-mob-drawer .nh-mob-acc-toggle:hover,
+.natton-public-site .nh-mob-drawer .nh-mob-acc-item.is-open .nh-mob-acc-toggle,
+.nh-mob-drawer .nh-mob-acc-item.is-open .nh-mob-acc-toggle {
+  background: color-mix(in srgb, var(--nd-action) 10%, transparent) !important;
+  color: var(--nd-action) !important;
 }
 
 .nh-mob-drawer .nh-mobile-nav-icon {
@@ -3483,12 +3571,12 @@ html[data-natton-theme="dark"] .natton-public-site .reference-public .svc-art :i
   color: var(--nd-action) !important;
 }
 
-/* Expanded Accordion Sub-Links */
+/* Expanded Accordion Sub-Links — Flush Left (No Extra Leading Space) */
 .nh-mob-acc-panel {
   display: flex !important;
   flex-direction: column !important;
   gap: 3px !important;
-  padding: 4px 4px 12px 46px !important;
+  padding: 2px 0 12px 0 !important;
 }
 
 .nh-mob-sub-link {
@@ -3496,7 +3584,7 @@ html[data-natton-theme="dark"] .natton-public-site .reference-public .svc-art :i
   align-items: center !important;
   justify-content: space-between !important;
   gap: 10px !important;
-  padding: 9px 12px !important;
+  padding: 9px 8px !important;
   border-radius: 10px !important;
   font-size: 13.5px !important;
   font-weight: 500 !important;
@@ -3511,13 +3599,6 @@ html[data-natton-theme="dark"] .natton-public-site .reference-public .svc-art :i
   background: color-mix(in srgb, var(--nd-action) 12%, transparent) !important;
   color: var(--nd-heading) !important;
   font-weight: 600 !important;
-}
-
-.nh-mob-sub-link.nh-mob-sub-overview {
-  color: var(--nd-heading) !important;
-  font-weight: 700 !important;
-  background: color-mix(in srgb, var(--nd-action) 9%, transparent) !important;
-  margin-bottom: 2px !important;
 }
 
 /* Secondary 2-Column Quick-Links Grid (Matching SkillX Bottom Grid) */
@@ -3663,36 +3744,22 @@ html[data-theme="dark"] .nh-mob-drawer .nh-mob-sub-link.nh-mob-sub-overview {
     color: var(--nd-heading) !important;
   }
 
-  .natton-public-site .nh-mob-drawer button.nh-mob-acc-trigger:not(:disabled) {
+  .natton-public-site .nh-mob-drawer button.nh-mob-acc-toggle:not(:disabled) {
     background: transparent !important;
     border: 0 !important;
-    color: var(--nd-heading, #0a2540) !important;
+    color: var(--nd-muted, var(--nd-body)) !important;
     box-shadow: none !important;
   }
 
-  .natton-public-site .nh-mob-drawer button.nh-mob-acc-trigger:not(:disabled):is(:hover, :focus-visible),
-  .natton-public-site .nh-mob-drawer .nh-mob-acc-item.is-open > button.nh-mob-acc-trigger:not(:disabled) {
-    background: color-mix(in srgb, var(--nd-action) 9%, transparent) !important;
-    color: var(--nd-heading) !important;
-  }
-
-  .natton-public-site .nh-mob-drawer button.nh-mob-acc-trigger:not(:disabled) .nh-mobile-nav-icon,
-  .natton-public-site .nh-mob-drawer button.nh-mob-acc-trigger:not(:disabled) .nh-mobile-nav-icon svg {
+  .natton-public-site .nh-mob-drawer button.nh-mob-acc-toggle:not(:disabled):is(:hover, :focus-visible),
+  .natton-public-site .nh-mob-drawer .nh-mob-acc-item.is-open button.nh-mob-acc-toggle:not(:disabled) {
+    background: color-mix(in srgb, var(--nd-action) 10%, transparent) !important;
     color: var(--nd-action) !important;
   }
 
-  .natton-public-site .nh-mob-drawer button.nh-mob-acc-trigger:not(:disabled) .nh-mob-acc-sub {
-    color: var(--nd-muted, var(--nd-body)) !important;
-  }
-
-  .natton-public-site .nh-mob-drawer button.nh-mob-acc-trigger:not(:disabled) .nh-mob-acc-caret,
-  .natton-public-site .nh-mob-drawer button.nh-mob-acc-trigger:not(:disabled) .nh-mob-acc-caret svg {
-    color: var(--nd-muted, var(--nd-body)) !important;
-  }
-
-  .natton-public-site .nh-mob-drawer .nh-mob-acc-item.is-open > button.nh-mob-acc-trigger:not(:disabled) .nh-mob-acc-caret,
-  .natton-public-site .nh-mob-drawer .nh-mob-acc-item.is-open > button.nh-mob-acc-trigger:not(:disabled) .nh-mob-acc-caret svg {
-    color: var(--nd-action) !important;
+  .natton-public-site .nh-mob-drawer button.nh-mob-acc-toggle:not(:disabled) .nh-mob-acc-caret,
+  .natton-public-site .nh-mob-drawer button.nh-mob-acc-toggle:not(:disabled) .nh-mob-acc-caret svg {
+    color: inherit !important;
   }
 
   html[data-theme="dark"] .natton-public-site .nh-mob-drawer button.nh-mob-close:not(:disabled),
@@ -3705,6 +3772,30 @@ html[data-theme="dark"] .nh-mob-drawer .nh-mob-sub-link.nh-mob-sub-overview {
   html[data-theme="dark"] .natton-public-site .nh-mob-drawer button.nh-mobile-search-bar:not(:disabled) {
     color: #cbd5e1 !important;
   }
+}
+
+/* ==========================================================================
+   Search Dialog — Static Solid Theme Backdrop (No Behind Content Showing)
+   ========================================================================== */
+body:has(dialog.nh-search-dialog[open]) {
+  overflow: hidden !important;
+}
+
+dialog.nh-search-dialog::backdrop {
+  background: var(--nd-surface, #0b0721) !important;
+  opacity: 1 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+html[data-theme="light"] dialog.nh-search-dialog::backdrop {
+  background: #f4f7fa !important;
+  opacity: 1 !important;
+}
+
+html[data-theme="dark"] dialog.nh-search-dialog::backdrop {
+  background: #0b0721 !important;
+  opacity: 1 !important;
 }
 
 /* ==========================================================================
@@ -3811,9 +3902,19 @@ html[data-theme="dark"] .natton-public-site .natton-solutions .ex-connections-ph
    ========================================================================== */
 .natton-public-site .natton-solutions :is(.crm-module-grid, .ex-module-grid) {
   display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
   gap: clamp(18px, 2vw, 24px) !important;
   align-items: stretch !important;
+}
+
+.natton-public-site .natton-solutions .ex-module-grid.count-6 {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+
+@media (max-width: 1080px) {
+  .natton-public-site .natton-solutions :is(.crm-module-grid, .ex-module-grid, .ex-module-grid.count-6) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
 }
 
 .natton-public-site .natton-solutions :is(.crm-module-grid > .crm-module, .ex-module-grid > .ex-module) {
@@ -3830,16 +3931,35 @@ html[data-theme="dark"] .natton-public-site .natton-solutions .ex-connections-ph
   box-sizing: border-box !important;
 }
 
-.natton-public-site .natton-solutions :is(.crm-module, .ex-module) .pb-module-media {
-  display: block !important;
-  width: 100% !important;
-  min-width: 0 !important;
-  margin: 0 0 20px 0 !important;
+.natton-public-site .natton-solutions :is(.crm-module, .ex-module) > div:first-child {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  margin: 0 0 18px 0 !important;
 }
 
-.natton-public-site .natton-solutions :is(.crm-module, .ex-module) .pb-module-media > small:empty {
+.natton-public-site .natton-solutions :is(.crm-module, .ex-module) > div:first-child > span {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 12px !important;
+  background: color-mix(in srgb, var(--nd-action, #146577) 14%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--nd-action, #146577) 26%, transparent) !important;
+  color: var(--nd-heading) !important;
+}
+
+.natton-public-site .natton-solutions :is(.crm-module, .ex-module) > div:first-child > span > svg {
+  width: 22px !important;
+  height: 22px !important;
+}
+
+.natton-public-site .natton-solutions :is(.crm-module, .ex-module) .pb-module-media > small:empty,
+.natton-public-site .natton-solutions :is(.crm-module, .ex-module) > div:first-child > small:empty {
   display: none !important;
 }
+
 
 .natton-public-site .natton-solutions :is(.crm-module, .ex-module) h3 {
   max-width: 100% !important;
@@ -3983,13 +4103,448 @@ html[data-theme="dark"] .natton-public-site .natton-solutions .ex-connections-ph
   }
 }
 
+/* ==========================================================================
+   Site-Wide Section CTA Buttons — Align Buttons to the Right Side of Each
+   Section on Desktop (>= 769px) & Stack Cleanly on Mobile (<= 768px)
+   ========================================================================== */
+@media (min-width: 769px) {
+  /* 1. Experience Product Subpages Closing Section (.ex-final) */
+  .natton-public-site .ex-section.ex-final > .container,
+  .home-site .ex-section.ex-final > .container {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    column-gap: clamp(28px, 4vw, 64px) !important;
+    row-gap: 14px !important;
+    align-items: center !important;
+    text-align: left !important;
+  }
 
+  .natton-public-site .ex-section.ex-final > .container > :not(.ex-button),
+  .home-site .ex-section.ex-final > .container > :not(.ex-button) {
+    grid-column: 1 !important;
+    margin-left: 0 !important;
+    text-align: left !important;
+  }
 
+  .natton-public-site .ex-section.ex-final > .container > .ex-button,
+  .home-site .ex-section.ex-final > .container > .ex-button {
+    grid-column: 2 !important;
+    grid-row: 1 / span 4 !important;
+    justify-self: end !important;
+    align-self: center !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+  }
 
+  /* 2. CRM Product Subpage Closing Section (.crm-final) */
+  .natton-public-site .crm-final > .container,
+  .home-site .crm-final > .container {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    column-gap: clamp(28px, 4vw, 64px) !important;
+    row-gap: 14px !important;
+    align-items: center !important;
+    text-align: left !important;
+  }
 
+  .natton-public-site .crm-final > .container > :not(.crm-button),
+  .home-site .crm-final > .container > :not(.crm-button) {
+    grid-column: 1 !important;
+    margin-left: 0 !important;
+    text-align: left !important;
+  }
 
+  .natton-public-site .crm-final > .container > .crm-button,
+  .home-site .crm-final > .container > .crm-button {
+    grid-column: 2 !important;
+    grid-row: 1 / span 4 !important;
+    justify-self: end !important;
+    align-self: center !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+  }
 
+  /* 3. Solutions & Industries Subpages Closing Contact Section (.contact-section) */
+  .natton-public-site .contact-section > .container.contact-inner,
+  .home-site .contact-section > .container.contact-inner {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    column-gap: clamp(28px, 4vw, 64px) !important;
+    row-gap: 12px !important;
+    align-items: center !important;
+    text-align: left !important;
+  }
 
+  .natton-public-site .contact-section > .container.contact-inner > :not(a.button),
+  .home-site .contact-section > .container.contact-inner > :not(a.button) {
+    grid-column: 1 !important;
+    margin-left: 0 !important;
+    text-align: left !important;
+  }
 
+  .natton-public-site .contact-section > .container.contact-inner > a.button,
+  .home-site .contact-section > .container.contact-inner > a.button {
+    grid-column: 2 !important;
+    grid-row: 1 / span 5 !important;
+    justify-self: end !important;
+    align-self: center !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+  }
 
+  /* 4. Industries Overview Directory Fit CTA (.directory-fit with direct button) */
+  .natton-public-site .directory-fit:has(> a.button),
+  .home-site .directory-fit:has(> a.button) {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    column-gap: clamp(28px, 4vw, 64px) !important;
+    row-gap: 12px !important;
+    align-items: center !important;
+    text-align: left !important;
+  }
 
+  .natton-public-site .directory-fit:has(> a.button) > :not(a.button),
+  .home-site .directory-fit:has(> a.button) > :not(a.button) {
+    grid-column: 1 !important;
+    margin-left: 0 !important;
+    text-align: left !important;
+  }
+
+  .natton-public-site .directory-fit:has(> a.button) > a.button,
+  .home-site .directory-fit:has(> a.button) > a.button {
+    grid-column: 2 !important;
+    grid-row: 1 / span 4 !important;
+    justify-self: end !important;
+    align-self: center !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  /* 5. Resource / Blog Direct Closing CTA (.resource-section > .container with h2 + CTA) */
+  .natton-public-site .resource-section > .container:has(> h2):has(> a.resource-primary),
+  .home-site .resource-section > .container:has(> h2):has(> a.resource-primary) {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    column-gap: clamp(28px, 4vw, 64px) !important;
+    row-gap: 12px !important;
+    align-items: center !important;
+    text-align: left !important;
+  }
+
+  .natton-public-site .resource-section > .container:has(> h2):has(> a.resource-primary) > :not(a.resource-primary),
+  .home-site .resource-section > .container:has(> h2):has(> a.resource-primary) > :not(a.resource-primary) {
+    grid-column: 1 !important;
+    margin-left: 0 !important;
+    text-align: left !important;
+  }
+
+  .natton-public-site .resource-section > .container:has(> h2):has(> a.resource-primary) > a.resource-primary,
+  .home-site .resource-section > .container:has(> h2):has(> a.resource-primary) > a.resource-primary {
+    grid-column: 2 !important;
+    grid-row: 1 / span 4 !important;
+    justify-self: end !important;
+    align-self: center !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  /* 6. Resource Sections with Section Heading + Card Grid + Trailing CTA (/about/, /our-process/, /resources/) */
+  .natton-public-site .resource-section > .container:has(> .section-heading):has(> a.resource-primary, > a.resource-text-link),
+  .home-site .resource-section > .container:has(> .section-heading):has(> a.resource-primary, > a.resource-text-link) {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    column-gap: clamp(24px, 3.5vw, 48px) !important;
+    row-gap: 28px !important;
+    align-items: end !important;
+  }
+
+  .natton-public-site .resource-section > .container:has(> .section-heading):has(> a.resource-primary, > a.resource-text-link) > .section-heading,
+  .home-site .resource-section > .container:has(> .section-heading):has(> a.resource-primary, > a.resource-text-link) > .section-heading {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    margin-bottom: 0 !important;
+    text-align: left !important;
+  }
+
+  .natton-public-site .resource-section > .container:has(> .section-heading):has(> a.resource-primary, > a.resource-text-link) > :is(a.resource-primary, a.resource-text-link),
+  .home-site .resource-section > .container:has(> .section-heading):has(> a.resource-primary, > a.resource-text-link) > :is(a.resource-primary, a.resource-text-link) {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    justify-self: end !important;
+    align-self: end !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  .natton-public-site .resource-section > .container:has(> .section-heading):has(> a.resource-primary, > a.resource-text-link) > :not(.section-heading):not(a.resource-primary):not(a.resource-text-link),
+  .home-site .resource-section > .container:has(> .section-heading):has(> a.resource-primary, > a.resource-text-link) > :not(.section-heading):not(a.resource-primary):not(a.resource-text-link) {
+    grid-column: 1 / -1 !important;
+  }
+
+  /* 7. Homepage Closing Band & Services Closing Panel — Keep Button Right-Side */
+  .natton-public-site .nh-closing,
+  .home-site .nh-closing,
+  .natton-public-site .service-closing-panel,
+  .home-site .service-closing-panel {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: clamp(24px, 4vw, 56px) !important;
+  }
+
+  .natton-public-site .nh-closing > a.nh-button,
+  .home-site .nh-closing > a.nh-button,
+  .natton-public-site .service-closing-panel > a.button,
+  .home-site .service-closing-panel > a.button {
+    flex-shrink: 0 !important;
+    margin-left: auto !important;
+    white-space: nowrap !important;
+  }
+
+  /* 8. Why Natton Digital Closing Gradient CTA Section */
+  .natton-public-site section.bg-gradient-to-br > div.max-w-7xl:has(> h2):has(> div.flex.flex-wrap) {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    column-gap: clamp(28px, 4vw, 56px) !important;
+    row-gap: 14px !important;
+    align-items: center !important;
+  }
+
+  .natton-public-site section.bg-gradient-to-br > div.max-w-7xl:has(> h2):has(> div.flex.flex-wrap) > :not(div.flex.flex-wrap) {
+    grid-column: 1 !important;
+    margin-top: 0 !important;
+  }
+
+  .natton-public-site section.bg-gradient-to-br > div.max-w-7xl:has(> h2):has(> div.flex.flex-wrap) > div.flex.flex-wrap {
+    grid-column: 2 !important;
+    grid-row: 1 / span 4 !important;
+    justify-self: end !important;
+    align-self: center !important;
+    justify-content: flex-end !important;
+    padding-top: 0 !important;
+    margin-top: 0 !important;
+  }
+
+  /* 9. Homepage "Who We Are" (.nh-about) — Right-align section action button */
+  .natton-public-site .nh-section.nh-about .nh-about-copy > a.nh-link,
+  .home-site .nh-section.nh-about .nh-about-copy > a.nh-link {
+    margin-left: auto !important;
+    display: inline-flex !important;
+    float: right !important;
+  }
+
+  /* 10. Services Metrics Section Trailing Link — Right-align cleanly */
+  .natton-public-site .service-section-metrics > .container > a.text-link,
+  .home-site .service-section-metrics > .container > a.text-link,
+  .natton-public-site .directory-main > a.directory-back.text-link,
+  .home-site .directory-main > a.directory-back.text-link {
+    display: inline-flex !important;
+    margin-left: auto !important;
+    float: right !important;
+  }
+
+  .natton-public-site .service-section-metrics > .container::after,
+  .home-site .service-section-metrics > .container::after,
+  .natton-public-site .nh-section.nh-about .nh-about-copy::after,
+  .home-site .nh-section.nh-about .nh-about-copy::after,
+  .natton-public-site .directory-main::after,
+  .home-site .directory-main::after {
+    content: "";
+    display: table;
+    clear: both;
+  }
+  /* 11. Services & Site-Wide Section Title Buttons — Place Button(s) Right Side of Heading */
+  .natton-public-site .service-section-title.has-title-actions,
+  .home-site .service-section-title.has-title-actions,
+  .natton-public-site .service-section-title:has(> .service-section-title-actions),
+  .home-site .service-section-title:has(> .service-section-title-actions) {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    column-gap: clamp(24px, 4vw, 56px) !important;
+    row-gap: 10px !important;
+    align-items: center !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .natton-public-site .service-section-title.has-title-actions > :not(.service-section-title-actions),
+  .home-site .service-section-title.has-title-actions > :not(.service-section-title-actions) {
+    grid-column: 1 !important;
+    max-width: 68ch !important;
+  }
+
+  .natton-public-site .service-section-title.has-title-actions > .service-section-title-actions,
+  .home-site .service-section-title.has-title-actions > .service-section-title-actions {
+    grid-column: 2 !important;
+    grid-row: 1 / span 10 !important;
+    justify-self: end !important;
+    align-self: center !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-end !important;
+    gap: 10px !important;
+    margin: 0 !important;
+  }
+
+  .natton-public-site .service-section-title.has-title-actions > .service-section-title-actions > a.text-link,
+  .home-site .service-section-title.has-title-actions > .service-section-title-actions > a.text-link {
+    margin: 0 !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* Generic section heading blocks with direct CTA links site-wide */
+  .natton-public-site :is(.section-heading, .polish-section-heading):has(> a.text-link, > a.button, > a.nh-link, > a.resource-primary, > a.resource-text-link),
+  .home-site :is(.section-heading, .polish-section-heading):has(> a.text-link, > a.button, > a.nh-link, > a.resource-primary, > a.resource-text-link) {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    column-gap: clamp(24px, 4vw, 56px) !important;
+    row-gap: 10px !important;
+    align-items: center !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .natton-public-site :is(.section-heading, .polish-section-heading):has(> a.text-link, > a.button, > a.nh-link, > a.resource-primary, > a.resource-text-link) > :not(a),
+  .home-site :is(.section-heading, .polish-section-heading):has(> a.text-link, > a.button, > a.nh-link, > a.resource-primary, > a.resource-text-link) > :not(a) {
+    grid-column: 1 !important;
+  }
+
+  .natton-public-site :is(.section-heading, .polish-section-heading):has(> a.text-link, > a.button, > a.nh-link, > a.resource-primary, > a.resource-text-link) > a,
+  .home-site :is(.section-heading, .polish-section-heading):has(> a.text-link, > a.button, > a.nh-link, > a.resource-primary, > a.resource-text-link) > a {
+    grid-column: 2 !important;
+    grid-row: 1 / span 6 !important;
+    justify-self: end !important;
+    align-self: center !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+  }
+}
+
+/* Remove "YOUR SETUP HAS ITS OWN DETAILS / A USEFUL STARTING POINT" across all pages
+   and remove "THE WORK, CONNECTED" (.pf-marquee) across all product subpages */
+.faq-editorial-support,
+.natton-public-site .faq-editorial-support,
+.home-site .faq-editorial-support,
+section.pf-marquee,
+.pf-marquee,
+.natton-public-site .pf-marquee {
+  display: none !important;
+}
+
+@media (max-width: 768px) {
+  .natton-public-site .ex-section.ex-final > .container,
+  .home-site .ex-section.ex-final > .container,
+  .natton-public-site .crm-final > .container,
+  .home-site .crm-final > .container,
+  .natton-public-site .contact-section > .container.contact-inner,
+  .home-site .contact-section > .container.contact-inner,
+  .natton-public-site .directory-fit:has(> a.button),
+  .home-site .directory-fit:has(> a.button),
+  .natton-public-site .resource-section > .container:has(> h2):has(> a.resource-primary),
+  .home-site .resource-section > .container:has(> h2):has(> a.resource-primary),
+  .natton-public-site .service-section-title.has-title-actions,
+  .home-site .service-section-title.has-title-actions {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 16px !important;
+  }
+
+  .natton-public-site .service-section-title.has-title-actions > .service-section-title-actions,
+  .home-site .service-section-title.has-title-actions > .service-section-title-actions {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 10px !important;
+    width: 100% !important;
+  }
+
+  .natton-public-site .service-section-title.has-title-actions > .service-section-title-actions > a.text-link,
+  .home-site .service-section-title.has-title-actions > .service-section-title-actions > a.text-link {
+    white-space: normal !important;
+  }
+}
+
+/* ==========================================================================
+   Industries Subpages — Match "Services behind your industry plan"
+   (.related-section) background and cards seamlessly to active Light/Dark theme
+   ========================================================================== */
+.natton-public-site .page-shell.industry-theme .related-section,
+.home-site .page-shell.industry-theme .related-section {
+  background: var(--nd-surface) !important;
+  background-color: var(--nd-surface) !important;
+  background-image: none !important;
+  border-top: 1px solid var(--nd-divider) !important;
+}
+
+.natton-public-site .page-shell.industry-theme .related-section .related-card,
+.home-site .page-shell.industry-theme .related-section .related-card {
+  background: var(--nd-surface) !important;
+  background-color: var(--nd-surface) !important;
+  background-image: none !important;
+  border: 1px solid var(--nd-divider) !important;
+  box-shadow: none !important;
+}
+
+.natton-public-site .page-shell.industry-theme .related-section .related-card:hover,
+.home-site .page-shell.industry-theme .related-section .related-card:hover {
+  border-color: var(--nd-action, #146577) !important;
+}
+
+/* ==========================================================================
+   Products Page — Match Card CTA Buttons ("View product →") to Services Page
+   Exact Shape, Teal Fill, Sharp Corners, Arrow Icon & Bottom Card Alignment
+   ========================================================================== */
+.natton-public-site .natton-solutions .pb-product-list > a,
+.home-site .natton-solutions .pb-product-list > a {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+}
+
+.natton-public-site .natton-solutions .pb-product-list > a > p,
+.home-site .natton-solutions .pb-product-list > a > p {
+  margin-bottom: 24px !important;
+}
+
+.natton-public-site .natton-solutions .pb-product-list > a > span.text-link,
+.home-site .natton-solutions .pb-product-list > a > span.text-link {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 18px !important;
+  width: fit-content !important;
+  max-width: 100% !important;
+  min-height: 44px !important;
+  margin-top: auto !important;
+  padding: 10px 14px !important;
+  border-radius: 0 !important;
+  background: var(--nd-button-background, #146577) !important;
+  border: 1px solid var(--nd-button-background, #146577) !important;
+  color: #ffffff !important;
+  font-size: 0.8rem !important;
+  font-weight: 600 !important;
+  line-height: 1.35 !important;
+  text-decoration: none !important;
+  transition: background-color 0.18s ease, border-color 0.18s ease !important;
+}
+
+.natton-public-site .natton-solutions .pb-product-list > a:hover > span.text-link,
+.home-site .natton-solutions .pb-product-list > a:hover > span.text-link,
+.natton-public-site .natton-solutions .pb-product-list > a:focus-visible > span.text-link,
+.home-site .natton-solutions .pb-product-list > a:focus-visible > span.text-link {
+  --nd-button-fill: var(--nd-button-background-active, #104c5a);
+  background: var(--nd-button-background-active, #104c5a) !important;
+  border-color: var(--nd-button-background-active, #104c5a) !important;
+  color: #ffffff !important;
+}
+
+.natton-public-site .natton-solutions .pb-product-list > a > span.text-link > svg,
+.home-site .natton-solutions .pb-product-list > a > span.text-link > svg {
+  width: 22px !important;
+  height: 22px !important;
+  flex-shrink: 0 !important;
+  color: #ffffff !important;
+}
