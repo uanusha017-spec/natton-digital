@@ -5,6 +5,7 @@ import fs from 'fs';
 import path from 'path';
 import { adminRouter } from './adminRoutes.ts';
 import { seedInitialContent } from './db.ts';
+import { getGeminiApiKey } from './geminiClient.ts';
 import { publicRouter } from './publicRoutes.ts';
 import { renderHtmlSitemap, renderXmlSitemap } from './sitemap.ts';
 import { seedGrowthTools } from './toolsEngine.ts';
@@ -32,7 +33,12 @@ app.use('/api', (_req, res, next) => {
 
 // API health check
 app.get('/api/health', (_req, res) => {
-  res.json({ ok: true, service: 'natton-digital-backend', timestamp: new Date().toISOString() });
+  res.json({
+    ok: true,
+    service: 'natton-digital-backend',
+    aiConfigured: Boolean(getGeminiApiKey()),
+    timestamp: new Date().toISOString(),
+  });
 });
 
 // Mount Admin & Public API routers

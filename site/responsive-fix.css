@@ -3182,6 +3182,533 @@ html[data-natton-theme="dark"] .natton-public-site .reference-public .svc-art :i
   }
 }
 
+/* ==========================================================================
+   Site-Wide Hero Order: Breadcrumb ABOVE Hero Kicker Words (.hero-title-hook)
+   ========================================================================== */
+.natton-public-site .hero-container.nh-page-hero .hero-text-section > .breadcrumb,
+.home-site .hero-container.nh-page-hero .hero-text-section > .breadcrumb,
+.natton-public-site .hero-topline-stack > .breadcrumb,
+.natton-public-site .hero-topline-stack > .commercial-breadcrumb,
+.natton-public-site .pb-hero-topline > .breadcrumb,
+.natton-public-site .pb-hero-topline > .commercial-breadcrumb,
+.natton-public-site .resource-contact-intro > .container > .breadcrumb {
+  order: -2 !important;
+  margin: 0 0 12px 0 !important;
+}
+
+.natton-public-site .hero-container.nh-page-hero .hero-text-section > .hero-title-hook,
+.home-site .hero-container.nh-page-hero .hero-text-section > .hero-title-hook,
+.natton-public-site .hero-topline-stack > .hero-title-hook,
+.natton-public-site .pb-hero-topline > .hero-title-hook,
+.natton-public-site .resource-contact-intro > .container > .hero-title-hook {
+  order: -1 !important;
+  margin: 0 0 16px 0 !important;
+}
+
+.natton-public-site .hero-topline-stack > .hero-title-hook,
+.natton-public-site .pb-hero-topline > .hero-title-hook {
+  margin-bottom: 4px !important;
+}
+
+.natton-public-site .resource-contact-intro > .container > .hero-title-hook {
+  margin-bottom: 12px !important;
+}
+
+/* ==========================================================================
+   Natton SkillX–Style Mobile Responsive Navbar Slide-Over Drawer
+   (Preserves all existing NhMobIcon SVGs; supports Light & Dark Mode)
+   ========================================================================== */
+@keyframes nhMobFadeIn {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+.nh-mobile-trigger {
+  display: none !important;
+}
+
+@media (max-width: 1180px) {
+  .natton-public-site .nh-header .nh-mobile-trigger,
+  .home-site .nh-header .nh-mobile-trigger,
+  .nh-mobile-trigger {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 42px !important;
+    height: 42px !important;
+    min-width: 42px !important;
+    min-height: 42px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 12px !important;
+    border: 1px solid var(--nd-divider) !important;
+    background: transparent !important;
+    color: var(--nd-heading) !important;
+    box-shadow: none !important;
+    cursor: pointer !important;
+    transition: background 0.18s ease, border-color 0.18s ease !important;
+  }
+
+  .natton-public-site .nh-header .nh-mobile-trigger:hover,
+  .home-site .nh-header .nh-mobile-trigger:hover,
+  .nh-mobile-trigger:hover {
+    background: color-mix(in srgb, var(--nd-heading) 7%, transparent) !important;
+    color: var(--nd-heading) !important;
+  }
+}
+
+.nh-mob-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 1040 !important;
+  background: rgba(10, 37, 64, 0.56) !important;
+  -webkit-backdrop-filter: blur(3px) !important;
+  backdrop-filter: blur(3px) !important;
+  animation: nhMobFadeIn 0.22s ease both !important;
+}
+
+.nh-mob-drawer {
+  position: fixed !important;
+  top: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  z-index: 1050 !important;
+  width: min(86vw, 400px) !important;
+  max-width: 400px !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  border-radius: 24px 0 0 24px !important;
+  background: var(--nd-surface, #ffffff) !important;
+  color: var(--nd-heading, #0a2540) !important;
+  border-left: 1px solid var(--nd-divider) !important;
+  box-shadow: -20px 0 56px rgba(6, 16, 36, 0.34) !important;
+  animation: nhMobileSlideFromRight 0.26s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+/* Sticky Top Drawer Header (Brand Logo + Circular X Close Button) */
+.nh-mob-drawer-head {
+  flex: 0 0 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  padding: 14px 14px 14px 20px !important;
+  border-bottom: 1px solid var(--nd-divider) !important;
+  background: var(--nd-surface, #ffffff) !important;
+}
+
+.nh-mob-logo {
+  display: inline-flex !important;
+  align-items: center !important;
+  text-decoration: none !important;
+  flex-shrink: 0 !important;
+}
+
+.nh-mob-logo img {
+  width: 156px !important;
+  max-width: 52vw !important;
+  height: auto !important;
+  display: block !important;
+}
+
+.natton-public-site .nh-mob-drawer .nh-mob-close,
+.nh-mob-drawer .nh-mob-close {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 42px !important;
+  min-height: 42px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 9999px !important;
+  border: 1px solid var(--nd-divider) !important;
+  background: var(--nd-canvas-alt, #f4f7fa) !important;
+  color: var(--nd-heading, #0a2540) !important;
+  box-shadow: none !important;
+  cursor: pointer !important;
+  transition: background 0.18s ease, transform 0.18s ease !important;
+}
+
+.natton-public-site .nh-mob-drawer .nh-mob-close:hover,
+.nh-mob-drawer .nh-mob-close:hover {
+  background: color-mix(in srgb, var(--nd-heading) 10%, var(--nd-canvas-alt)) !important;
+  color: var(--nd-heading) !important;
+}
+
+/* Scrollable Middle Area */
+.nh-mob-drawer-body {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
+  padding: 14px 14px 18px !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.natton-public-site .nh-mob-drawer .nh-mobile-search-bar,
+.nh-mob-drawer .nh-mobile-search-bar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  width: 100% !important;
+  min-height: 44px !important;
+  padding: 10px 14px !important;
+  margin: 0 0 12px 0 !important;
+  border-radius: 12px !important;
+  border: 1px solid var(--nd-divider) !important;
+  background: var(--nd-canvas-alt, #f4f7fa) !important;
+  color: var(--nd-body, #475569) !important;
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  text-align: left !important;
+  box-shadow: none !important;
+  cursor: pointer !important;
+}
+
+.natton-public-site .nh-mob-drawer .nh-mobile-search-bar:hover,
+.nh-mob-drawer .nh-mobile-search-bar:hover {
+  border-color: var(--nd-action) !important;
+  color: var(--nd-heading) !important;
+}
+
+.nh-mob-section-label {
+  margin: 2px 0 4px 0 !important;
+  padding: 2px 8px 4px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.14em !important;
+  color: var(--nd-muted, var(--nd-body)) !important;
+}
+
+/* Divided Accordion List */
+.nh-mob-acc-list {
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.nh-mob-acc-item {
+  border-bottom: 1px solid var(--nd-divider) !important;
+}
+
+.nh-mob-acc-item:last-child {
+  border-bottom: 0 !important;
+}
+
+.natton-public-site .nh-mob-drawer .nh-mob-acc-trigger,
+.nh-mob-drawer .nh-mob-acc-trigger {
+  width: 100% !important;
+  min-height: 58px !important;
+  padding: 11px 8px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: transparent !important;
+  color: var(--nd-heading) !important;
+  box-shadow: none !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  text-align: left !important;
+  cursor: pointer !important;
+  transition: background 0.16s ease !important;
+}
+
+.natton-public-site .nh-mob-drawer .nh-mob-acc-trigger:hover,
+.nh-mob-drawer .nh-mob-acc-trigger:hover,
+.natton-public-site .nh-mob-drawer .nh-mob-acc-item.is-open > .nh-mob-acc-trigger,
+.nh-mob-drawer .nh-mob-acc-item.is-open > .nh-mob-acc-trigger {
+  background: color-mix(in srgb, var(--nd-action) 8%, transparent) !important;
+  color: var(--nd-heading) !important;
+}
+
+.nh-mob-drawer .nh-mobile-nav-icon {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 10px !important;
+  background: color-mix(in srgb, var(--nd-action) 14%, transparent) !important;
+  color: var(--nd-action) !important;
+  flex-shrink: 0 !important;
+}
+
+.nh-mob-acc-copy {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+}
+
+.nh-mob-acc-title {
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+  color: var(--nd-heading) !important;
+}
+
+.nh-mob-acc-sub {
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  line-height: 1.3 !important;
+  color: var(--nd-muted, var(--nd-body)) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+.nh-mob-acc-caret {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 8px !important;
+  color: var(--nd-muted, var(--nd-body)) !important;
+  flex-shrink: 0 !important;
+  transition: transform 0.22s ease, color 0.18s ease !important;
+}
+
+.nh-mob-acc-item.is-open .nh-mob-acc-caret {
+  transform: rotate(180deg) !important;
+  color: var(--nd-action) !important;
+}
+
+/* Expanded Accordion Sub-Links */
+.nh-mob-acc-panel {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 3px !important;
+  padding: 4px 4px 12px 46px !important;
+}
+
+.nh-mob-sub-link {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  padding: 9px 12px !important;
+  border-radius: 10px !important;
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  line-height: 1.35 !important;
+  color: var(--nd-body) !important;
+  text-decoration: none !important;
+  transition: background 0.16s ease, color 0.16s ease !important;
+}
+
+.nh-mob-sub-link:hover,
+.nh-mob-sub-link.is-active {
+  background: color-mix(in srgb, var(--nd-action) 12%, transparent) !important;
+  color: var(--nd-heading) !important;
+  font-weight: 600 !important;
+}
+
+.nh-mob-sub-link.nh-mob-sub-overview {
+  color: var(--nd-heading) !important;
+  font-weight: 700 !important;
+  background: color-mix(in srgb, var(--nd-action) 9%, transparent) !important;
+  margin-bottom: 2px !important;
+}
+
+/* Secondary 2-Column Quick-Links Grid (Matching SkillX Bottom Grid) */
+.nh-mob-quick-grid {
+  margin-top: 12px !important;
+  padding-top: 14px !important;
+  border-top: 1px solid var(--nd-divider) !important;
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+
+.nh-mob-quick-link {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  min-height: 46px !important;
+  padding: 8px 10px !important;
+  border-radius: 12px !important;
+  border: 1px solid var(--nd-divider) !important;
+  background: var(--nd-canvas-alt, #f4f7fa) !important;
+  color: var(--nd-heading) !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  transition: background 0.16s ease, border-color 0.16s ease !important;
+}
+
+.nh-mob-quick-link .nh-mobile-nav-icon {
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 8px !important;
+}
+
+.nh-mob-quick-link:hover,
+.nh-mob-quick-link.is-active {
+  background: color-mix(in srgb, var(--nd-action) 14%, var(--nd-surface)) !important;
+  border-color: color-mix(in srgb, var(--nd-action) 42%, transparent) !important;
+  color: var(--nd-heading) !important;
+}
+
+/* Pinned Bottom Drawer Footer CTA */
+.nh-mob-drawer-foot {
+  flex: 0 0 auto !important;
+  border-top: 1px solid var(--nd-divider) !important;
+  padding: 12px 14px max(14px, env(safe-area-inset-bottom)) !important;
+  background: var(--nd-surface, #ffffff) !important;
+}
+
+.nh-mob-cta {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  width: 100% !important;
+  min-height: 48px !important;
+  padding: 12px 18px !important;
+  border-radius: 14px !important;
+  background: var(--nd-button-background, #146577) !important;
+  color: #ffffff !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  text-decoration: none !important;
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--nd-button-background, #146577) 32%, transparent) !important;
+  transition: transform 0.16s ease, background 0.16s ease !important;
+}
+
+.nh-mob-cta:hover {
+  background: var(--nd-button-background-active, #104c5a) !important;
+  color: #ffffff !important;
+}
+
+/* Dark-theme crisp adjustments for Mobile Drawer */
+html[data-theme="dark"] .nh-mob-drawer {
+  background: #0b1726 !important;
+  border-left-color: rgba(148, 163, 184, 0.2) !important;
+}
+
+html[data-theme="dark"] .nh-mob-drawer-head,
+html[data-theme="dark"] .nh-mob-drawer-foot {
+  background: #0b1726 !important;
+  border-color: rgba(148, 163, 184, 0.18) !important;
+}
+
+html[data-theme="dark"] .nh-mob-drawer .nh-mob-close,
+html[data-theme="dark"] .nh-mob-drawer .nh-mobile-search-bar,
+html[data-theme="dark"] .nh-mob-drawer .nh-mob-quick-link {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-color: rgba(148, 163, 184, 0.2) !important;
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .nh-mob-drawer .nh-mobile-search-bar {
+  color: #cbd5e1 !important;
+}
+
+html[data-theme="dark"] .nh-mob-drawer .nh-mob-sub-link {
+  color: #cbd5e1 !important;
+}
+
+html[data-theme="dark"] .nh-mob-drawer .nh-mob-sub-link:hover,
+html[data-theme="dark"] .nh-mob-drawer .nh-mob-sub-link.is-active,
+html[data-theme="dark"] .nh-mob-drawer .nh-mob-sub-link.nh-mob-sub-overview {
+  color: #ffffff !important;
+  background: rgba(46, 224, 255, 0.14) !important;
+}
+
+@layer public-button-style {
+  .natton-public-site .nh-header button.nh-mobile-trigger:not(:disabled) {
+    background: transparent !important;
+    border: 1px solid var(--nd-divider) !important;
+    color: var(--nd-heading) !important;
+    box-shadow: none !important;
+  }
+
+  .natton-public-site .nh-header button.nh-mobile-trigger:not(:disabled):is(:hover, :focus-visible) {
+    background: color-mix(in srgb, var(--nd-heading) 8%, transparent) !important;
+    color: var(--nd-heading) !important;
+  }
+
+  .natton-public-site .nh-mob-drawer button.nh-mob-close:not(:disabled) {
+    background: var(--nd-canvas-alt, #f1f5f9) !important;
+    border: 1px solid var(--nd-divider) !important;
+    color: var(--nd-heading, #0a2540) !important;
+    box-shadow: none !important;
+  }
+
+  .natton-public-site .nh-mob-drawer button.nh-mob-close:not(:disabled):is(:hover, :focus-visible) {
+    background: color-mix(in srgb, var(--nd-heading) 10%, var(--nd-canvas-alt)) !important;
+    color: var(--nd-heading) !important;
+  }
+
+  .natton-public-site .nh-mob-drawer button.nh-mobile-search-bar:not(:disabled) {
+    background: var(--nd-canvas-alt, #f1f5f9) !important;
+    border: 1px solid var(--nd-divider) !important;
+    color: var(--nd-body, #475569) !important;
+    box-shadow: none !important;
+  }
+
+  .natton-public-site .nh-mob-drawer button.nh-mobile-search-bar:not(:disabled):is(:hover, :focus-visible) {
+    border-color: var(--nd-action) !important;
+    background: color-mix(in srgb, var(--nd-action) 6%, var(--nd-canvas-alt)) !important;
+    color: var(--nd-heading) !important;
+  }
+
+  .natton-public-site .nh-mob-drawer button.nh-mob-acc-trigger:not(:disabled) {
+    background: transparent !important;
+    border: 0 !important;
+    color: var(--nd-heading, #0a2540) !important;
+    box-shadow: none !important;
+  }
+
+  .natton-public-site .nh-mob-drawer button.nh-mob-acc-trigger:not(:disabled):is(:hover, :focus-visible),
+  .natton-public-site .nh-mob-drawer .nh-mob-acc-item.is-open > button.nh-mob-acc-trigger:not(:disabled) {
+    background: color-mix(in srgb, var(--nd-action) 9%, transparent) !important;
+    color: var(--nd-heading) !important;
+  }
+
+  .natton-public-site .nh-mob-drawer button.nh-mob-acc-trigger:not(:disabled) .nh-mobile-nav-icon,
+  .natton-public-site .nh-mob-drawer button.nh-mob-acc-trigger:not(:disabled) .nh-mobile-nav-icon svg {
+    color: var(--nd-action) !important;
+  }
+
+  .natton-public-site .nh-mob-drawer button.nh-mob-acc-trigger:not(:disabled) .nh-mob-acc-sub {
+    color: var(--nd-muted, var(--nd-body)) !important;
+  }
+
+  .natton-public-site .nh-mob-drawer button.nh-mob-acc-trigger:not(:disabled) .nh-mob-acc-caret,
+  .natton-public-site .nh-mob-drawer button.nh-mob-acc-trigger:not(:disabled) .nh-mob-acc-caret svg {
+    color: var(--nd-muted, var(--nd-body)) !important;
+  }
+
+  .natton-public-site .nh-mob-drawer .nh-mob-acc-item.is-open > button.nh-mob-acc-trigger:not(:disabled) .nh-mob-acc-caret,
+  .natton-public-site .nh-mob-drawer .nh-mob-acc-item.is-open > button.nh-mob-acc-trigger:not(:disabled) .nh-mob-acc-caret svg {
+    color: var(--nd-action) !important;
+  }
+
+  html[data-theme="dark"] .natton-public-site .nh-mob-drawer button.nh-mob-close:not(:disabled),
+  html[data-theme="dark"] .natton-public-site .nh-mob-drawer button.nh-mobile-search-bar:not(:disabled) {
+    background: rgba(255, 255, 255, 0.07) !important;
+    border-color: rgba(148, 163, 184, 0.22) !important;
+    color: #f8fafc !important;
+  }
+
+  html[data-theme="dark"] .natton-public-site .nh-mob-drawer button.nh-mobile-search-bar:not(:disabled) {
+    color: #cbd5e1 !important;
+  }
+}
+
+
+
 
 
 

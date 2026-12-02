@@ -5,7 +5,9 @@ import {
   GEMINI_TRANSCRIBE_MODEL,
   GEMINI_TTS_FALLBACK_MODEL,
   GEMINI_TTS_MODEL,
+  getGeminiApiKey,
   getGeminiClient,
+  getPreferredChatModels,
   isRateLimitError,
   parseRetryDelayMs,
   withGeminiRetry,
@@ -364,12 +366,12 @@ async function generateGroundedAgentJson(userPrompt: string, systemInstruction: 
     required: ['answer', 'sourcePaths', 'wantsBooking', 'navigateTo'],
   };
 
-  // Try high-throughput gemini-3.1-flash-lite first for fast, generous-quota chat,
-  // and seamlessly fail over to gemini-4-hydrogen (and vice versa) on any 429 burst.
-  const modelChain: Array<{ model: string; thinkingLevel: ThinkingLevel }> = [
-    { model: GEMINI_CHAT_FALLBACK_MODEL, thinkingLevel: ThinkingLevel.MINIMAL },
-    { model: GEMINI_CHAT_MODEL, thinkingLevel: ThinkingLevel.LOW },
-  ];
+  // Try preferred chat models in order, seamlessly failing over on 429 / 404 / unsupported config
+  const preferredModels = getPreferredChatModels();
+  const modelChain = preferredModels.map((model) => ({
+    model,
+    thinkingLevel: model === GEMINI_CHAT_MODEL ? ThinkingLevel.LOW : ThinkingLevel.MINIMAL,
+  }));
 
   let lastErr: unknown;
   for (let i = 0; i < modelChain.length; i++) {
@@ -391,7 +393,29 @@ async function generateGroundedAgentJson(userPrompt: string, systemInstruction: 
       if (text) return text;
     } catch (err) {
       lastErr = err;
-      if (i < modelChain.length - 1 && (isRateLimitError(err) || String(err).toLowerCase().includes('not_found'))) {
+      const errMsg = String(err instanceof Error ? err.message : err).toLowerCase();
+      // If thinkingConfig is rejected by the model/tier, retry same model cleanly without thinkingConfig
+      if (errMsg.includes('thinking') && (errMsg.includes('invalid') || errMsg.includes('not supported') || errMsg.includes('400'))) {
+        try {
+          const retryNoThink = await ai.models.generateContent({
+            model,
+            contents: userPrompt,
+            config: {
+              systemInstruction,
+              responseMimeType: 'application/json',
+              responseSchema: schema,
+            },
+          });
+          const text = (retryNoThink.text || '').trim();
+          if (text) return text;
+        } catch (retryErr) {
+          lastErr = retryErr;
+        }
+      }
+      if (
+        i < modelChain.length - 1 &&
+        (isRateLimitError(err) || errMsg.includes('not_found') || errMsg.includes('404') || errMsg.includes('not supported'))
+      ) {
         continue;
       }
       if (isRateLimitError(err) && i === modelChain.length - 1) {
@@ -492,6 +516,28 @@ export async function handleChatQuestion(params: {
     return reply;
   }
 
+  const hasExplicitBookingPhrase =
+    /\b(book|schedule|appointment|consultation|consultant|consult|demo|meeting|call\s+me|request\s+a\s+call|talk\s+to\s+(sales|team|someone|expert))\b/i.test(
+      q,
+    );
+
+  const buildDeterministicBookingReply = (): ChatReply => {
+    const minDate = getTodayIstIso();
+    const preferredDate = parsePreferredDate(q, minDate);
+    const dateLine = preferredDate
+      ? `I’ve pre-filled ${formatIndianLongDate(preferredDate)} in the consultation form below.`
+      : 'Please select your preferred date and enter your name and email in the consultation form below.';
+    return {
+      answer: `You can request a consultation with the Natton Digital team right here. ${dateLine}`,
+      sources: [{ path: '/contact', title: 'Contact Natton Digital' }],
+      booking: { preferredDate, minDate },
+    };
+  };
+
+  if (hasExplicitBookingPhrase && !getGeminiApiKey()) {
+    return buildDeterministicBookingReply();
+  }
+
   const recentQueryText = [q, params.previousQuestion || ''].filter(Boolean).join(' ');
   const { entries, allowedSources, contextBlock } = getLiveSiteKnowledge(recentQueryText, params.page);
 
@@ -534,7 +580,15 @@ export async function handleChatQuestion(params: {
     .filter(Boolean)
     .join('\n\n');
 
-  const rawText = await generateGroundedAgentJson(userPrompt, buildStrictSystemInstruction(contextBlock));
+  let rawText: string;
+  try {
+    rawText = await generateGroundedAgentJson(userPrompt, buildStrictSystemInstruction(contextBlock));
+  } catch (err) {
+    if (hasExplicitBookingPhrase) {
+      return buildDeterministicBookingReply();
+    }
+    throw err;
+  }
 
   let parsed: {
     answer?: string;

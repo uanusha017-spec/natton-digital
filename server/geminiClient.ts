@@ -6,18 +6,43 @@ export const GEMINI_TRANSCRIBE_MODEL = 'gemini-3.5-transcribe';
 export const GEMINI_TTS_MODEL = 'gemini-3.8-flash-lite-tts';
 export const GEMINI_TTS_FALLBACK_MODEL = 'gemini-3.8-flash-tts';
 
-export function getGeminiApiKey(): string {
-  const apiKey = (process.env.GEMINI_API_KEY || '').trim();
-  if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
-    return '';
+const DEPRECATED_MODELS = new Set([
+  'gemini-1.5-flash',
+  'gemini-1.5-pro',
+  'gemini-pro',
+  'gemini-2.0-flash',
+  'gemini-2.0-pro',
+  'gemini-2.0-flash-thinking',
+]);
+
+export function getPreferredChatModels(): string[] {
+  const envModel = (process.env.GEMINI_CHAT_MODEL || '').trim();
+  const base = [GEMINI_CHAT_FALLBACK_MODEL, GEMINI_CHAT_MODEL];
+  if (envModel && !DEPRECATED_MODELS.has(envModel.toLowerCase()) && !base.includes(envModel)) {
+    return [envModel, ...base];
   }
-  return apiKey;
+  return base;
+}
+
+export function getGeminiApiKey(): string {
+  const candidates = [
+    process.env.GEMINI_API_KEY,
+    process.env.GOOGLE_API_KEY,
+    process.env.GOOGLE_GENERATIVE_AI_API_KEY,
+  ];
+  for (const raw of candidates) {
+    const apiKey = (raw || '').trim();
+    if (apiKey && apiKey !== 'MY_GEMINI_API_KEY') {
+      return apiKey;
+    }
+  }
+  return '';
 }
 
 export function getGeminiClient(apiVersion = 'v1beta'): GoogleGenAI {
   const apiKey = getGeminiApiKey();
   if (!apiKey) {
-    throw new Error('GEMINI_API_KEY is not configured. Please set GEMINI_API_KEY in Settings > Secrets.');
+    throw new Error('GEMINI_API_KEY is not configured.');
   }
   return new GoogleGenAI({
     apiKey,
@@ -90,17 +115,21 @@ export function classifyGeminiError(err: unknown): { status: number; message: st
   const raw = err instanceof Error ? err.message : String(err || 'Unknown AI error');
   const safeReason = raw.replace(/AIza[0-9A-Za-z_-]{10,}/g, '[redacted]').slice(0, 260);
   const lower = safeReason.toLowerCase();
+  const isVercel = Boolean(process.env.VERCEL);
+  const setupHint = isVercel
+    ? 'Please add GEMINI_API_KEY in Vercel Project Settings > Environment Variables and redeploy.'
+    : 'Please configure GEMINI_API_KEY in Settings > Secrets.';
   if (lower.includes('gemini_api_key is not configured')) {
     return {
       status: 503,
-      message: 'The AI assistant is not connected yet. Please configure GEMINI_API_KEY in Settings > Secrets.',
+      message: `The AI assistant is not connected yet. ${setupHint}`,
       code: 'api_key_missing',
     };
   }
   if (lower.includes('api_key_invalid') || lower.includes('permission_denied') || lower.includes('403')) {
     return {
       status: 502,
-      message: 'The AI assistant could not verify its API key. Please check GEMINI_API_KEY in Settings > Secrets.',
+      message: `The AI assistant could not verify its API key. ${setupHint}`,
       code: 'api_key_invalid',
       reason: safeReason,
     };
