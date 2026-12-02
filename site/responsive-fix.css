@@ -3740,6 +3740,251 @@ html[data-theme="dark"] .nh-mob-drawer .nh-mob-sub-link.nh-mob-sub-overview {
   }
 }
 
+/* ==========================================================================
+   Products Subpages — "Connected to the work" Left-Column Real-Work Visual
+   ========================================================================== */
+.natton-public-site .natton-solutions .ex-connections-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr) !important;
+  gap: clamp(28px, 4vw, 56px) !important;
+  align-items: stretch !important;
+}
+
+.natton-public-site .natton-solutions .ex-connections-grid > .ex-connections-media {
+  display: flex !important;
+  min-width: 0 !important;
+}
+
+.natton-public-site .natton-solutions .ex-connections-photo-card {
+  margin: 0 !important;
+  width: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  border-radius: 22px !important;
+  background: var(--nd-surface) !important;
+  border: 1px solid var(--nd-divider) !important;
+  box-shadow: 0 18px 42px color-mix(in srgb, var(--nd-shadow) 14%, transparent) !important;
+}
+
+.natton-public-site .natton-solutions .ex-connections-photo-card > img {
+  display: block !important;
+  width: 100% !important;
+  flex: 1 1 auto !important;
+  aspect-ratio: 4 / 3 !important;
+  object-fit: cover !important;
+  object-position: center !important;
+}
+
+.natton-public-site .natton-solutions .ex-connections-photo-card > figcaption {
+  padding: 16px 20px !important;
+  font-size: 13.5px !important;
+  line-height: 1.55 !important;
+  font-weight: 500 !important;
+  color: var(--nd-body) !important;
+  background: var(--nd-surface) !important;
+  border-top: 1px solid var(--nd-divider) !important;
+}
+
+html[data-theme="dark"] .natton-public-site .natton-solutions .ex-connections-photo-card {
+  background: color-mix(in srgb, var(--nd-surface) 92%, #0b1726) !important;
+  border-color: rgba(148, 163, 184, 0.22) !important;
+}
+
+html[data-theme="dark"] .natton-public-site .natton-solutions .ex-connections-photo-card > figcaption {
+  color: #cbd5e1 !important;
+  background: rgba(11, 23, 38, 0.72) !important;
+  border-top-color: rgba(148, 163, 184, 0.18) !important;
+}
+
+@media (max-width: 900px) {
+  .natton-public-site .natton-solutions .ex-connections-grid {
+    grid-template-columns: 1fr !important;
+    gap: 24px !important;
+  }
+}
+
+/* ==========================================================================
+   Products Subpages — "Connected Capability Set" (.crm-module-grid / .ex-module-grid)
+   Balanced 2-column grid on desktop/tablet (all 8 products have 6, 8, or 12 cards)
+   and 1-column on mobile, preventing narrow 4-col squeezing & mid-word breaks.
+   ========================================================================== */
+.natton-public-site .natton-solutions :is(.crm-module-grid, .ex-module-grid) {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: clamp(18px, 2vw, 24px) !important;
+  align-items: stretch !important;
+}
+
+.natton-public-site .natton-solutions :is(.crm-module-grid > .crm-module, .ex-module-grid > .ex-module) {
+  grid-column: auto !important;
+  grid-row: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: 0 !important;
+  padding: clamp(20px, 2.2vw, 28px) !important;
+  box-sizing: border-box !important;
+}
+
+.natton-public-site .natton-solutions :is(.crm-module, .ex-module) .pb-module-media {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 0 20px 0 !important;
+}
+
+.natton-public-site .natton-solutions :is(.crm-module, .ex-module) .pb-module-media > small:empty {
+  display: none !important;
+}
+
+.natton-public-site .natton-solutions :is(.crm-module, .ex-module) h3 {
+  max-width: 100% !important;
+  margin: 0 0 8px 0 !important;
+  font-size: clamp(1.1rem, 1.4vw, 1.32rem) !important;
+  line-height: 1.28 !important;
+  word-break: normal !important;
+  overflow-wrap: break-word !important;
+}
+
+.natton-public-site .natton-solutions :is(.crm-module, .ex-module) p {
+  max-width: 100% !important;
+  margin: 0 0 14px 0 !important;
+  line-height: 1.55 !important;
+  word-break: normal !important;
+  overflow-wrap: break-word !important;
+}
+
+.natton-public-site .natton-solutions :is(.crm-module-arrow, .ex-module-arrow) {
+  margin-top: auto !important;
+  align-self: flex-end !important;
+}
+
+/* Crisp, never-cramped .pf-record embedded cards */
+.natton-public-site .natton-solutions .pf-record {
+  width: 100% !important;
+  min-width: 0 !important;
+  border-radius: 14px !important;
+  overflow: hidden !important;
+  word-break: normal !important;
+  overflow-wrap: break-word !important;
+  hyphens: none !important;
+}
+
+.natton-public-site .natton-solutions .pf-record-head {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px 12px !important;
+  padding: 13px 16px !important;
+}
+
+.natton-public-site .natton-solutions .pf-record-head strong {
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+  word-break: normal !important;
+  overflow-wrap: break-word !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+
+.natton-public-site .natton-solutions .pf-record-head > span {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  padding: 4px 9px !important;
+  border-radius: 6px !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+
+.natton-public-site .natton-solutions .pf-record-row {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) auto !important;
+  gap: 8px 14px !important;
+  align-items: center !important;
+  padding: 13px 16px !important;
+  font-size: 12.5px !important;
+  line-height: 1.4 !important;
+}
+
+.natton-public-site .natton-solutions .pf-record-row strong,
+.natton-public-site .natton-solutions .pf-record-row span {
+  font-size: 12.5px !important;
+  line-height: 1.4 !important;
+  min-width: 0 !important;
+  word-break: normal !important;
+  overflow-wrap: break-word !important;
+}
+
+.natton-public-site .natton-solutions .pf-record-row small {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  padding: 4px 9px !important;
+  border-radius: 6px !important;
+  white-space: nowrap !important;
+  justify-self: end !important;
+  border: 1px solid var(--nd-divider) !important;
+}
+
+.natton-public-site .natton-solutions .pf-record-foot {
+  padding: 11px 16px !important;
+  font-size: 11.5px !important;
+  line-height: 1.45 !important;
+  word-break: normal !important;
+  overflow-wrap: break-word !important;
+}
+
+@media (max-width: 960px) {
+  .natton-public-site .natton-solutions .pf-record-row {
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    gap: 4px 10px !important;
+    align-items: center !important;
+  }
+
+  .natton-public-site .natton-solutions .pf-record-row > strong {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+  }
+
+  .natton-public-site .natton-solutions .pf-record-row > small {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+  }
+
+  .natton-public-site .natton-solutions .pf-record-row > span {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    opacity: 0.85;
+  }
+}
+
+@media (max-width: 768px) {
+  .natton-public-site .natton-solutions :is(.crm-module-grid, .ex-module-grid) {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+
+  .natton-public-site .natton-solutions :is(.crm-module-grid > .crm-module, .ex-module-grid > .ex-module) {
+    padding: 18px !important;
+  }
+
+  .natton-public-site .natton-solutions .pf-record-head,
+  .natton-public-site .natton-solutions .pf-record-row,
+  .natton-public-site .natton-solutions .pf-record-foot {
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+  }
+}
+
+
+
 
 
 
