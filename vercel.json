@@ -6,7 +6,7 @@
   "functions": {
     "api/index.ts": {
       "maxDuration": 60,
-      "includeFiles": "{server/liveBlogSeed.json,data/natton.db}"
+      "includeFiles": "{server/liveBlogSeed.json,data/natton.db,site/spa.html}"
     }
   },
   "headers": [
@@ -20,7 +20,7 @@
       ]
     },
     {
-      "source": "/sitemap/(.*)",
+      "source": "/(.*)/index.html",
       "headers": [
         {
           "key": "Cache-Control",
@@ -45,6 +45,54 @@
     {
       "source": "/",
       "destination": "/index.html"
+    },
+    {
+      "source": "/:section(about|our-process|contact|why-natton-digital|book-demo|services|products|solutions|industries|resources|free-tools|ai-readiness-assessment|roi-calculator|blog|compare|privacy-policy|terms-of-platform)",
+      "destination": "/:section/index.html"
+    },
+    {
+      "source": "/:section(about|our-process|contact|why-natton-digital|book-demo|services|products|solutions|industries|resources|free-tools|ai-readiness-assessment|roi-calculator|blog|compare|privacy-policy|terms-of-platform)/",
+      "destination": "/:section/index.html"
+    },
+    {
+      "source": "/services/:slug(website-development|seo-services|google-business-profile|ppc-google-ads|social-media-marketing|meta-ads|content-marketing|aeo-ai-search|graphic-design-branding|email-marketing|ecommerce-development|analytics-cro)",
+      "destination": "/services/:slug/index.html"
+    },
+    {
+      "source": "/services/:slug(website-development|seo-services|google-business-profile|ppc-google-ads|social-media-marketing|meta-ads|content-marketing|aeo-ai-search|graphic-design-branding|email-marketing|ecommerce-development|analytics-cro)/",
+      "destination": "/services/:slug/index.html"
+    },
+    {
+      "source": "/products/:slug(ai-marketing-saas|crm-ai-automation|conversational-ai|whatsapp-automation|ai-calling-agents|cloud-telephony|rcs-messaging|ai-agents)",
+      "destination": "/products/:slug/index.html"
+    },
+    {
+      "source": "/products/:slug(ai-marketing-saas|crm-ai-automation|conversational-ai|whatsapp-automation|ai-calling-agents|cloud-telephony|rcs-messaging|ai-agents)/",
+      "destination": "/products/:slug/index.html"
+    },
+    {
+      "source": "/solutions/:slug(growth-os|business-os|agentic-os|ai-marketing-platform)",
+      "destination": "/solutions/:slug/index.html"
+    },
+    {
+      "source": "/solutions/:slug(growth-os|business-os|agentic-os|ai-marketing-platform)/",
+      "destination": "/solutions/:slug/index.html"
+    },
+    {
+      "source": "/industries/:slug(healthcare|education|real-estate|manufacturing|retail-ecommerce|professional-services)",
+      "destination": "/industries/:slug/index.html"
+    },
+    {
+      "source": "/industries/:slug(healthcare|education|real-estate|manufacturing|retail-ecommerce|professional-services)/",
+      "destination": "/industries/:slug/index.html"
+    },
+    {
+      "source": "/blog/:slug",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/blog/:slug/",
+      "destination": "/api/index"
     },
     {
       "source": "/((?!api/|assets/|redesign/|public-design/|media/|service-process-cards/|seo/|seo-reference/|hero-journey/|cursors/|sitemap/)[^.]+)",

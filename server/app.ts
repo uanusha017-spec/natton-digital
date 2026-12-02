@@ -4,9 +4,10 @@ import express from 'express';
 import fs from 'fs';
 import path from 'path';
 import { adminRouter } from './adminRoutes.ts';
-import { seedInitialContent } from './db.ts';
+import { db, seedInitialContent } from './db.ts';
 import { getGeminiApiKey } from './geminiClient.ts';
 import { publicRouter } from './publicRoutes.ts';
+import { injectRouteSeoIntoHtml, type BlogPostSeoInput } from './seoMetadata.ts';
 import { renderHtmlSitemap, renderXmlSitemap } from './sitemap.ts';
 import { seedGrowthTools } from './toolsEngine.ts';
 
@@ -139,7 +140,51 @@ app.all('/.netlify/*', (_req, res) => {
   res.status(204).end();
 });
 
-// Serve clean SPA shell for all subroutes (/admin, /services/*, /products/*, /blog, /free-tools, etc.)
+// Lookup published blog post metadata for /blog/:slug SEO share cards
+function lookupBlogPostForSeo(pathname: string): BlogPostSeoInput | null {
+  const match = pathname.replace(/\/+$/, '').match(/^\/blog\/([^/]+)$/i);
+  if (!match) return null;
+  const slug = decodeURIComponent(match[1]);
+  try {
+    const row = db
+      .prepare(
+        `SELECT title, slug, body_json, updated_at FROM records WHERE module = 'blog' AND slug = ? AND status = 'published' LIMIT 1`,
+      )
+      .get(slug) as { title: string; slug: string; body_json: string; updated_at?: string } | undefined;
+    if (!row) return null;
+    let body: Record<string, unknown> = {};
+    try {
+      body = JSON.parse(row.body_json || '{}') as Record<string, unknown>;
+    } catch {
+      body = {};
+    }
+    const str = (k: string) => (typeof body[k] === 'string' ? (body[k] as string) : '');
+    return {
+      slug: row.slug,
+      title: row.title,
+      description: str('excerpt') || str('summary') || str('description') || '',
+      imagePath: str('coverImage') || str('featuredImage') || str('image') || '',
+      author: str('author') || 'Natton Digital',
+      updatedAt: row.updated_at || undefined,
+    };
+  } catch {
+    return null;
+  }
+}
+
+let cachedSpaTemplate: string | null = null;
+function readSpaTemplate(): string | null {
+  if (fs.existsSync(spaHtmlPath)) {
+    return fs.readFileSync(spaHtmlPath, 'utf8');
+  }
+  const distSpaPath = path.resolve(process.cwd(), 'dist', 'spa.html');
+  if (fs.existsSync(distSpaPath)) {
+    return fs.readFileSync(distSpaPath, 'utf8');
+  }
+  return cachedSpaTemplate;
+}
+
+// Serve SPA shell with per-route SEO featured image & OpenGraph tags for all subroutes
 const STATIC_EXT_RE = /\.(?:js|mjs|cjs|css|map|png|jpe?g|webp|gif|svg|ico|woff2?|ttf|eot|json|xml|txt|pdf|mp4|webm)$/i;
 
 app.get('*', (req, res) => {
@@ -156,8 +201,13 @@ app.get('*', (req, res) => {
     }
   }
   res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-  if (fs.existsSync(spaHtmlPath)) {
-    res.sendFile(spaHtmlPath);
+  const spaTemplate = readSpaTemplate();
+  if (spaTemplate) {
+    cachedSpaTemplate = spaTemplate;
+    const origin = getRequestOrigin(req);
+    const blogPost = lookupBlogPostForSeo(req.path);
+    const renderedHtml = injectRouteSeoIntoHtml(spaTemplate, req.path, origin, blogPost);
+    res.status(200).type('text/html; charset=utf-8').send(renderedHtml);
     return;
   }
   if (fs.existsSync(indexHtmlPath)) {
