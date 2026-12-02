@@ -3707,6 +3707,40 @@ html[data-theme="dark"] .nh-mob-drawer .nh-mob-sub-link.nh-mob-sub-overview {
   }
 }
 
+/* ==========================================================================
+   Industries Subpages — "Start with the real work" (.needs-grid) 2x2 Layout
+   Resets legacy .need-3 (grid-column: span 2) so the 4th card sits neatly
+   in Row 2, Right Side across all industry subpages (and stacks on mobile).
+   ========================================================================== */
+.natton-public-site .page-shell.industry-theme .needs-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  align-items: stretch !important;
+  gap: 18px !important;
+}
+
+.natton-public-site .page-shell.industry-theme .needs-grid > .need-card,
+.natton-public-site .page-shell.industry-theme .needs-grid > .need-0,
+.natton-public-site .page-shell.industry-theme .needs-grid > .need-3 {
+  grid-column: auto !important;
+  grid-row: auto !important;
+  min-height: 0 !important;
+  padding: 28px !important;
+}
+
+@media (max-width: 720px) {
+  .natton-public-site .page-shell.industry-theme .needs-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .natton-public-site .page-shell.industry-theme .needs-grid > .need-card,
+  .natton-public-site .page-shell.industry-theme .needs-grid > .need-0,
+  .natton-public-site .page-shell.industry-theme .needs-grid > .need-3 {
+    padding: 22px !important;
+  }
+}
+
+
 
 
 
