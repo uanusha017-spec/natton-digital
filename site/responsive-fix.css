@@ -1217,6 +1217,90 @@ body {
     min-height: 0 !important;
   }
 
+  .natton-public-site .realism-theme .human-hero-stage > .hero-web-story,
+  .reference-public .realism-theme .human-hero-stage > .hero-web-story {
+    position: relative !important;
+    display: block !important;
+    width: 100% !important;
+    max-width: 690px !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 auto !important;
+    padding: 0 0 6px 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .natton-public-site .realism-theme .human-hero-stage > .hero-web-story .story-browser,
+  .reference-public .realism-theme .human-hero-stage > .hero-web-story .story-browser {
+    position: relative !important;
+    inset: auto !important;
+    top: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    width: calc(100% - 72px) !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    z-index: 1 !important;
+    box-sizing: border-box !important;
+  }
+
+  .natton-public-site .realism-theme .human-hero-stage > .hero-web-story .example-web-hero,
+  .reference-public .realism-theme .human-hero-stage > .hero-web-story .example-web-hero {
+    display: grid !important;
+    grid-template-columns: 1.08fr 1fr !important;
+    gap: 14px !important;
+    align-items: center !important;
+  }
+
+  .natton-public-site .realism-theme .human-hero-stage > .hero-web-story .example-web-hero > img,
+  .reference-public .realism-theme .human-hero-stage > .hero-web-story .example-web-hero > img {
+    width: 100% !important;
+    height: 112px !important;
+    object-fit: cover !important;
+    object-position: 65% center !important;
+  }
+
+  .natton-public-site .realism-theme .human-hero-stage > .hero-web-story .story-responsive-phone,
+  .reference-public .realism-theme .human-hero-stage > .hero-web-story .story-responsive-phone {
+    position: absolute !important;
+    top: auto !important;
+    left: auto !important;
+    right: 0 !important;
+    bottom: 64px !important;
+    z-index: 2 !important;
+    width: 88px !important;
+    height: 165px !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .natton-public-site .realism-theme .human-hero-stage > .hero-web-story .story-platform-note,
+  .reference-public .realism-theme .human-hero-stage > .hero-web-story .story-platform-note {
+    position: relative !important;
+    inset: auto !important;
+    top: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    width: auto !important;
+    max-width: 100% !important;
+    margin-top: 14px !important;
+    padding: 8px 14px !important;
+    z-index: 2 !important;
+    box-sizing: border-box !important;
+  }
+
+  .natton-public-site .realism-theme .human-hero-stage > .hero-web-story .story-platform-note > span,
+  .reference-public .realism-theme .human-hero-stage > .hero-web-story .story-platform-note > span {
+    max-width: none !important;
+    font-size: 0.68rem !important;
+    line-height: 1.35 !important;
+  }
+
   .natton-public-site .realism-theme .hero-illustration-note,
   .reference-public .realism-theme .hero-illustration-note {
     position: static !important;
@@ -1224,6 +1308,99 @@ body {
     display: block !important;
     margin: 14px 20px 0 !important;
     text-align: right !important;
+  }
+}
+
+@media (max-width: 560px) {
+  .natton-public-site .realism-theme .human-hero-stage > .hero-web-story .story-browser,
+  .reference-public .realism-theme .human-hero-stage > .hero-web-story .story-browser {
+    width: calc(100% - 54px) !important;
+  }
+
+  .natton-public-site .realism-theme .human-hero-stage > .hero-web-story .story-browser-chrome,
+  .reference-public .realism-theme .human-hero-stage > .hero-web-story .story-browser-chrome {
+    height: 26px !important;
+    padding: 6px 10px !important;
+  }
+
+  .natton-public-site .realism-theme .human-hero-stage > .hero-web-story .story-browser-chrome > span,
+  .reference-public .realism-theme .human-hero-stage > .hero-web-story .story-browser-chrome > span {
+    margin-left: 10px !important;
+    padding: 2px 10px !important;
+    font-size: 0.5rem !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  .natton-public-site .realism-theme .human-hero-stage > .hero-web-story .story-browser-content,
+  .reference-public .realism-theme .human-hero-stage > .hero-web-story .story-browser-content {
+    padding: 12px !important;
+  }
+
+  .natton-public-site .realism-theme .human-hero-stage > .hero-web-story .example-web-hero,
+  .reference-public .realism-theme .human-hero-stage > .hero-web-story .example-web-hero {
+    grid-template-columns: 1.05fr 0.95fr !important;
+    gap: 10px !important;
+    padding-top: 10px !important;
+  }
+
+  .natton-public-site .realism-theme .human-hero-stage > .hero-web-story .example-web-hero > div > strong,
+  .reference-public .realism-theme .human-hero-stage > .hero-web-story .example-web-hero > div > strong {
+    font-size: 0.78rem !important;
+    line-height: 1.2 !important;
+  }
+
+  .natton-public-site .realism-theme .human-hero-stage > .hero-web-story .example-button,
+  .reference-public .realism-theme .human-hero-stage > .hero-web-story .example-button {
+    margin-top: 10px !important;
+    padding: 5px 8px !important;
+    font-size: 0.48rem !important;
+    white-space: nowrap !important;
+  }
+
+  .natton-public-site .realism-theme .human-hero-stage > .hero-web-story .example-web-hero > img,
+  .reference-public .realism-theme .human-hero-stage > .hero-web-story .example-web-hero > img {
+    height: 78px !important;
+  }
+
+  .natton-public-site .realism-theme .human-hero-stage > .hero-web-story .story-responsive-phone,
+  .reference-public .realism-theme .human-hero-stage > .hero-web-story .story-responsive-phone {
+    width: 66px !important;
+    height: 132px !important;
+    bottom: 60px !important;
+    border-width: 3px !important;
+    padding: 12px 5px !important;
+  }
+
+  .natton-public-site .realism-theme .human-hero-stage > .hero-web-story .story-responsive-phone > strong,
+  .reference-public .realism-theme .human-hero-stage > .hero-web-story .story-responsive-phone > strong {
+    font-size: 0.44rem !important;
+    margin-bottom: 6px !important;
+  }
+
+  .natton-public-site .realism-theme .human-hero-stage > .hero-web-story .story-responsive-phone > div,
+  .reference-public .realism-theme .human-hero-stage > .hero-web-story .story-responsive-phone > div {
+    height: 42px !important;
+  }
+
+  .natton-public-site .realism-theme .human-hero-stage > .hero-web-story .story-responsive-phone > span,
+  .reference-public .realism-theme .human-hero-stage > .hero-web-story .story-responsive-phone > span {
+    margin-top: 8px !important;
+    font-size: 0.34rem !important;
+    padding: 4px 2px !important;
+  }
+
+  .natton-public-site .realism-theme .human-hero-stage > .hero-web-story .story-platform-note,
+  .reference-public .realism-theme .human-hero-stage > .hero-web-story .story-platform-note {
+    gap: 10px !important;
+    padding: 7px 11px !important;
+    margin-top: 12px !important;
+  }
+
+  .natton-public-site .realism-theme .human-hero-stage > .hero-web-story .story-platform-note > span,
+  .reference-public .realism-theme .human-hero-stage > .hero-web-story .story-platform-note > span {
+    font-size: 0.6rem !important;
   }
 }
 

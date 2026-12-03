@@ -3,6 +3,7 @@ import cookieParser from 'cookie-parser';
 import express from 'express';
 import fs from 'fs';
 import path from 'path';
+import zlib from 'zlib';
 import { adminRouter } from './adminRoutes.ts';
 import { db, seedInitialContent } from './db.ts';
 import { getGeminiApiKey } from './geminiClient.ts';
@@ -106,6 +107,53 @@ app.get('/sitemap.xml', (req, res) => {
   res.send(renderXmlSitemap(origin));
 });
 
+// Serve gzip-compressed JS & CSS assets with fast mtime-keyed cache (cuts 576KB ReferencePage-v2.js to ~115KB)
+const gzipAssetCache = new Map<string, { mtimeMs: number; size: number; gzip: Buffer; etag: string }>();
+
+app.get(/\.(?:js|mjs|css)$/i, (req, res, next) => {
+  const acceptEncoding = String(req.headers['accept-encoding'] || '');
+  if (!acceptEncoding.includes('gzip')) {
+    next();
+    return;
+  }
+  const cleanRel = req.path.replace(/^\/+/, '');
+  const fullPath = path.resolve(siteDir, cleanRel);
+  if (!fullPath.startsWith(siteDir + path.sep) || !fs.existsSync(fullPath)) {
+    next();
+    return;
+  }
+  const stat = fs.statSync(fullPath);
+  if (!stat.isFile() || stat.size < 1024) {
+    next();
+    return;
+  }
+  let entry = gzipAssetCache.get(fullPath);
+  if (!entry || entry.mtimeMs !== stat.mtimeMs || entry.size !== stat.size) {
+    const raw = fs.readFileSync(fullPath);
+    const gz = zlib.gzipSync(raw, { level: 6 });
+    entry = {
+      mtimeMs: stat.mtimeMs,
+      size: stat.size,
+      gzip: gz,
+      etag: `W/"${stat.size.toString(16)}-${Math.floor(stat.mtimeMs).toString(16)}-gz"`,
+    };
+    gzipAssetCache.set(fullPath, entry);
+  }
+  const contentType = fullPath.endsWith('.css')
+    ? 'text/css; charset=utf-8'
+    : 'application/javascript; charset=utf-8';
+  res.setHeader('Content-Type', contentType);
+  res.setHeader('Content-Encoding', 'gzip');
+  res.setHeader('Vary', 'Accept-Encoding');
+  res.setHeader('ETag', entry.etag);
+  res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+  if (req.headers['if-none-match'] === entry.etag) {
+    res.status(304).end();
+    return;
+  }
+  res.status(200).send(entry.gzip);
+});
+
 // Serve the exact mirrored website static assets (JS chunks, CSS, all images, fonts, icons, robots, sitemap)
 app.use(
   express.static(siteDir, {
@@ -113,13 +161,10 @@ app.use(
     maxAge: '1h',
     etag: true,
     setHeaders: (res, filePath) => {
-      if (
-        filePath.endsWith('.html') ||
-        filePath.endsWith('.js') ||
-        filePath.endsWith('.css') ||
-        filePath.endsWith('.xml')
-      ) {
+      if (filePath.endsWith('.html') || filePath.endsWith('.xml')) {
         res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      } else if (filePath.endsWith('.js') || filePath.endsWith('.css')) {
+        res.setHeader('Cache-Control', 'no-cache, must-revalidate');
       }
     },
   }),
