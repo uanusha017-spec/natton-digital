@@ -216,7 +216,7 @@ export async function transcribeChatAudio(audioBase64: string, rawMimeType: stri
     throw new Error('Empty audio payload.');
   }
 
-  const ai = getGeminiClient('v1beta');
+  const ai = getGeminiClient();
   const response = await withGeminiRetry(() =>
     ai.models.generateContent({
       model: GEMINI_TRANSCRIBE_MODEL,
@@ -341,7 +341,7 @@ export async function synthesizeChatSpeech(
 }
 
 async function generateGroundedAgentJson(userPrompt: string, systemInstruction: string): Promise<string> {
-  const ai = getGeminiClient('v1beta');
+  const ai = getGeminiClient();
   const schema = {
     type: Type.OBJECT,
     properties: {
@@ -412,10 +412,12 @@ async function generateGroundedAgentJson(userPrompt: string, systemInstruction: 
           lastErr = retryErr;
         }
       }
-      if (
-        i < modelChain.length - 1 &&
-        (isRateLimitError(err) || errMsg.includes('not_found') || errMsg.includes('404') || errMsg.includes('not supported'))
-      ) {
+      const isAuthError =
+        errMsg.includes('api_key_invalid') ||
+        errMsg.includes('permission_denied') ||
+        errMsg.includes('gemini_api_key is not configured') ||
+        errMsg.includes('403');
+      if (i < modelChain.length - 1 && !isAuthError) {
         continue;
       }
       if (isRateLimitError(err) && i === modelChain.length - 1) {

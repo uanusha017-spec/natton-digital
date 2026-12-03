@@ -24,19 +24,48 @@ export function getPreferredChatModels(): string[] {
   return base;
 }
 
-export function getGeminiApiKey(): string {
-  const candidates = [
-    process.env.GEMINI_API_KEY,
-    process.env.GOOGLE_API_KEY,
-    process.env.GOOGLE_GENERATIVE_AI_API_KEY,
-  ];
-  for (const raw of candidates) {
-    const apiKey = (raw || '').trim();
-    if (apiKey && apiKey !== 'MY_GEMINI_API_KEY') {
-      return apiKey;
+const GEMINI_KEY_ENV_NAMES = [
+  'GEMINI_API_KEY',
+  'GOOGLE_API_KEY',
+  'GOOGLE_GENERATIVE_AI_API_KEY',
+  'GOOGLE_GEMINI_API_KEY',
+  'GENAI_API_KEY',
+  'API_KEY',
+  'VITE_GEMINI_API_KEY',
+  'NEXT_PUBLIC_GEMINI_API_KEY',
+] as const;
+
+const PLACEHOLDER_API_KEYS = new Set([
+  'MY_GEMINI_API_KEY',
+  'YOUR_GEMINI_API_KEY',
+  'YOUR_API_KEY',
+  'REPLACE_ME',
+]);
+
+function normalizeEnvSecret(raw: string | undefined): string {
+  const trimmed = (raw || '').trim();
+  if (!trimmed) return '';
+  if (
+    (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+    (trimmed.startsWith("'") && trimmed.endsWith("'"))
+  ) {
+    return trimmed.slice(1, -1).trim();
+  }
+  return trimmed;
+}
+
+export function getGeminiApiKeyInfo(): { apiKey: string; source: string | null } {
+  for (const envName of GEMINI_KEY_ENV_NAMES) {
+    const apiKey = normalizeEnvSecret(process.env[envName]);
+    if (apiKey && !PLACEHOLDER_API_KEYS.has(apiKey.toUpperCase())) {
+      return { apiKey, source: envName };
     }
   }
-  return '';
+  return { apiKey: '', source: null };
+}
+
+export function getGeminiApiKey(): string {
+  return getGeminiApiKeyInfo().apiKey;
 }
 
 export function getGeminiClient(apiVersion = 'v1beta'): GoogleGenAI {

@@ -6,7 +6,7 @@ import path from 'path';
 import zlib from 'zlib';
 import { adminRouter } from './adminRoutes.ts';
 import { db, seedInitialContent } from './db.ts';
-import { getGeminiApiKey } from './geminiClient.ts';
+import { getGeminiApiKeyInfo } from './geminiClient.ts';
 import { publicRouter } from './publicRoutes.ts';
 import { injectRouteSeoIntoHtml, type BlogPostSeoInput } from './seoMetadata.ts';
 import { renderHtmlSitemap, renderXmlSitemap } from './sitemap.ts';
@@ -35,10 +35,12 @@ app.use('/api', (_req, res, next) => {
 
 // API health check
 app.get('/api/health', (_req, res) => {
+  const { apiKey, source } = getGeminiApiKeyInfo();
   res.json({
     ok: true,
     service: 'natton-digital-backend',
-    aiConfigured: Boolean(getGeminiApiKey()),
+    aiConfigured: Boolean(apiKey),
+    aiKeySource: source || 'none',
     timestamp: new Date().toISOString(),
   });
 });
