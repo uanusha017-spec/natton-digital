@@ -15,6 +15,9 @@ function resolveStaticSiteOrigin(): string {
   if (explicit) {
     return explicit.replace(/\/+$/, '');
   }
+  if (process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_URL) {
+    return `https://${process.env.VERCEL_URL.replace(/^https?:\/\//i, '').replace(/\/+$/, '')}`;
+  }
   const prodVercel = (process.env.VERCEL_PROJECT_PRODUCTION_URL || '').trim();
   if (prodVercel) {
     return `https://${prodVercel.replace(/^https?:\/\//i, '').replace(/\/+$/, '')}`;
@@ -23,7 +26,7 @@ function resolveStaticSiteOrigin(): string {
   if (previewVercel) {
     return `https://${previewVercel.replace(/^https?:\/\//i, '').replace(/\/+$/, '')}`;
   }
-  return 'https://delicate-kataifi-564005.netlify.app';
+  return 'https://nattondigital.com';
 }
 
 export default defineConfig(() => {
@@ -50,6 +53,17 @@ export default defineConfig(() => {
             fs.rmSync(distDir, {recursive: true, force: true});
             fs.mkdirSync(distDir, {recursive: true});
             fs.cpSync(siteDir, distDir, {recursive: true, force: true});
+
+            // Sync homepage dist/index.html canonical, og:url & featured image to the active site origin
+            const distIndexPath = path.join(distDir, 'index.html');
+            if (fs.existsSync(distIndexPath)) {
+              const rawIndex = fs.readFileSync(distIndexPath, 'utf8');
+              fs.writeFileSync(
+                distIndexPath,
+                injectRouteSeoIntoHtml(rawIndex, '/', siteOrigin),
+                'utf8',
+              );
+            }
 
             // Pre-generate interactive HTML sitemap at /sitemap/index.html for static CDN hosting
             const sitemapDir = path.join(distDir, 'sitemap');

@@ -461,7 +461,9 @@ export function normalizeSeoPathname(rawPath: string): string {
   const withoutQuery = (rawPath || '/').split('?')[0].split('#')[0];
   const collapsed = withoutQuery.replace(/\/{2,}/g, '/');
   if (!collapsed || collapsed === '/') return '/';
-  return collapsed.replace(/\/+$/, '').toLowerCase();
+  const clean = collapsed.replace(/\/+$/, '').toLowerCase();
+  if (clean === '/about-us' || clean === '/aboutus') return '/about';
+  return clean;
 }
 
 function escapeHtmlAttr(value: string): string {

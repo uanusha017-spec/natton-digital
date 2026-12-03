@@ -125,11 +125,14 @@ app.use(
   }),
 );
 
-// Serve exact pre-rendered homepage at root
-app.get('/', (_req, res) => {
+// Serve exact pre-rendered homepage at root with present-URL SEO & featured image metadata
+app.get('/', (req, res) => {
   if (fs.existsSync(indexHtmlPath)) {
     res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-    res.sendFile(indexHtmlPath);
+    const html = fs.readFileSync(indexHtmlPath, 'utf8');
+    const origin = getRequestOrigin(req);
+    const rendered = injectRouteSeoIntoHtml(html, '/', origin);
+    res.status(200).type('text/html; charset=utf-8').send(rendered);
     return;
   }
   res.status(404).send('Homepage bundle not found.');
