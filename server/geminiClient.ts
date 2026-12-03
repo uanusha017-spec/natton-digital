@@ -29,6 +29,10 @@ const GEMINI_KEY_ENV_NAMES = [
   'GOOGLE_API_KEY',
   'GOOGLE_GENERATIVE_AI_API_KEY',
   'GOOGLE_GEMINI_API_KEY',
+  'GOOGLE_AI_API_KEY',
+  'GOOGLE_AI_STUDIO_API_KEY',
+  'AI_STUDIO_API_KEY',
+  'GEMINI_KEY',
   'GENAI_API_KEY',
   'API_KEY',
   'VITE_GEMINI_API_KEY',
@@ -59,6 +63,21 @@ export function getGeminiApiKeyInfo(): { apiKey: string; source: string | null }
     const apiKey = normalizeEnvSecret(process.env[envName]);
     if (apiKey && !PLACEHOLDER_API_KEYS.has(apiKey.toUpperCase())) {
       return { apiKey, source: envName };
+    }
+  }
+  // Fallback: match case-insensitive or whitespace-padded env var names (e.g. "gemini_api_key" or "GEMINI_API_KEY ")
+  const canonicalSet = new Set<string>(GEMINI_KEY_ENV_NAMES);
+  for (const [rawKey, rawVal] of Object.entries(process.env)) {
+    const normKey = rawKey.trim().toUpperCase();
+    if (normKey.includes('PAGESPEED') || normKey.includes('MAPS')) continue;
+    const isKnownAlias =
+      canonicalSet.has(normKey) ||
+      (normKey.includes('GEMINI') && normKey.includes('KEY')) ||
+      (normKey.includes('GENAI') && normKey.includes('KEY'));
+    if (!isKnownAlias) continue;
+    const apiKey = normalizeEnvSecret(rawVal);
+    if (apiKey && !PLACEHOLDER_API_KEYS.has(apiKey.toUpperCase())) {
+      return { apiKey, source: rawKey.trim() };
     }
   }
   return { apiKey: '', source: null };

@@ -3778,36 +3778,50 @@ html[data-natton-theme="dark"] .natton-public-site .reference-public .svc-art :i
   font-weight: 600 !important;
 }
 
-/* Secondary 2-Column Quick-Links Grid (Matching SkillX Bottom Grid) */
+/* Quick-Links Row — 3 Even Centered Cards (Icon Above Single-Line Label) */
 .nh-mob-quick-grid {
   margin-top: 12px !important;
   padding-top: 14px !important;
   border-top: 1px solid var(--nd-divider) !important;
   display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   gap: 8px !important;
 }
 
 .nh-mob-quick-link {
   display: flex !important;
+  flex-direction: column !important;
   align-items: center !important;
-  gap: 10px !important;
-  min-height: 46px !important;
-  padding: 8px 10px !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  min-width: 0 !important;
+  min-height: 68px !important;
+  padding: 10px 6px !important;
   border-radius: 12px !important;
   border: 1px solid var(--nd-divider) !important;
   background: var(--nd-canvas-alt, #f4f7fa) !important;
   color: var(--nd-heading) !important;
-  font-size: 13.5px !important;
+  font-size: 12.5px !important;
   font-weight: 600 !important;
+  line-height: 1.2 !important;
+  text-align: center !important;
+  white-space: nowrap !important;
   text-decoration: none !important;
   transition: background 0.16s ease, border-color 0.16s ease !important;
 }
 
 .nh-mob-quick-link .nh-mobile-nav-icon {
-  width: 28px !important;
-  height: 28px !important;
-  border-radius: 8px !important;
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 9px !important;
+}
+
+.nh-mob-quick-link > span:last-child {
+  display: block !important;
+  max-width: 100% !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
 }
 
 .nh-mob-quick-link:hover,
@@ -4718,10 +4732,75 @@ section.pf-marquee,
   color: #ffffff !important;
 }
 
+.natton-public-site .natton-solutions .pb-product-list > a:hover > span.text-link > svg,
+.home-site .natton-solutions .pb-product-list > a:hover > span.text-link > svg {
+  color: #ffffff !important;
+}
+
 .natton-public-site .natton-solutions .pb-product-list > a > span.text-link > svg,
 .home-site .natton-solutions .pb-product-list > a > span.text-link > svg {
   width: 22px !important;
   height: 22px !important;
   flex-shrink: 0 !important;
   color: #ffffff !important;
+}
+
+/* ==========================================================================
+   Blog Detail — Public Client & Reader Comments Box
+   ========================================================================== */
+.reference-public .resource-reader-comments.nd-journal {
+  padding: clamp(20px, 3vw, 32px) !important;
+  background: var(--nd-surface) !important;
+  border: 1px solid var(--nd-divider) !important;
+  border-radius: 18px !important;
+  margin-block: 40px !important;
+}
+
+.reference-public .resource-reader-comments.nd-journal .nj-comments {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  border-top: none !important;
+}
+
+.reference-public .resource-reader-comments .nj-comment-form form {
+  display: flex;
+  flex-direction: column;
+}
+
+.reference-public .resource-reader-comments .nj-comment-form input,
+.reference-public .resource-reader-comments .nj-comment-form textarea {
+  border: 1px solid var(--nd-divider);
+  background: var(--nd-input, var(--nd-surface));
+  color: var(--nd-heading);
+  border-radius: 8px;
+}
+
+.reference-public .resource-reader-comments .nj-comment-form input:focus-visible,
+.reference-public .resource-reader-comments .nj-comment-form textarea:focus-visible {
+  outline: 2px solid var(--nd-button-background, #146577);
+  outline-offset: 2px;
+}
+
+.reference-public .resource-reader-comments .nj-button {
+  background: var(--nd-button-background, #146577) !important;
+  border: 1px solid var(--nd-button-background, #146577) !important;
+  color: #ffffff !important;
+  border-radius: 8px !important;
+  min-height: 44px;
+  padding: 10px 20px;
+  align-self: flex-start;
+  cursor: pointer;
+}
+
+.reference-public .resource-reader-comments .nj-button:hover:not(:disabled) {
+  background: var(--nd-button-background-active, #104c5a) !important;
+  border-color: var(--nd-button-background-active, #104c5a) !important;
+}
+
+.reference-public .resource-reader-comments .nj-form-success {
+  border: 1px solid color-mix(in srgb, #10b981 40%, var(--nd-divider));
+}
+
+.reference-public .resource-reader-comments .nj-form-error {
+  border: 1px solid color-mix(in srgb, #ef4444 45%, var(--nd-divider));
 }

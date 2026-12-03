@@ -506,6 +506,18 @@ export function resolveRouteSeo(
     };
   }
 
+  if (pathname === '/login' || pathname === '/signup' || pathname === '/register') {
+    return {
+      title: pathname === '/login' ? 'Login | Natton Digital' : 'Create Account | Natton Digital',
+      description: 'Sign in or create an account to access Natton Digital across your devices.',
+      imagePath: '/seo/featured-images/natton-home-featured.jpg',
+      imageWidth: 1733,
+      imageHeight: 907,
+      imageAlt: 'Natton Digital',
+      noIndex: true,
+    };
+  }
+
   if (ROUTE_SEO_MANIFEST[pathname]) {
     return ROUTE_SEO_MANIFEST[pathname];
   }

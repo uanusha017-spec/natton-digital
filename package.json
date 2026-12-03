@@ -6,12 +6,13 @@
   "scripts": {
     "dev": "tsx server.ts",
     "start": "node server.ts",
-    "build": "vite build",
+    "build": "esbuild src/firebase/ndFirebase.ts --bundle --format=esm --platform=browser --target=es2020 --minify --outfile=site/assets/nd-firebase.js && vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit"
   },
   "dependencies": {
+    "@firebase/eslint-plugin-security-rules": "^0.0.2",
     "@google/genai": "^3.6.1",
     "@tailwindcss/vite": "^4.3.3",
     "@types/better-sqlite3": "^9.6.0",
@@ -20,7 +21,9 @@
     "better-sqlite3": "^13.2.0",
     "cookie-parser": "^1.4.7",
     "dotenv": "^17.2.3",
+    "eslint": "^10.16.0",
     "express": "^4.21.2",
+    "firebase": "^13.4.0",
     "lucide-react": "^0.546.0",
     "motion": "^12.23.24",
     "react": "^19.0.1",

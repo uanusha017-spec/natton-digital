@@ -1,0 +1,422 @@
+{
+  "entities": {
+    "Record": {
+      "title": "Workspace Record",
+      "description": "Unified CMS, CRM, Marketing, SEO, and Settings record persisted permanently in Firestore.",
+      "type": "object",
+      "properties": {
+        "module": {
+          "type": "string",
+          "enum": [
+            "leads",
+            "appointments",
+            "availability",
+            "pages",
+            "services",
+            "blog",
+            "case-studies",
+            "media",
+            "free-tools",
+            "free-growth-tools",
+            "campaigns",
+            "seo",
+            "analytics",
+            "automations",
+            "careers",
+            "applicants",
+            "team",
+            "integrations",
+            "settings"
+          ],
+          "minLength": 2,
+          "maxLength": 32
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "slug": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "status": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "body": {
+          "type": "object"
+        },
+        "revision": {
+          "type": "integer"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["module", "title", "slug", "status", "body", "revision", "ownerId", "createdAt", "updatedAt"]
+    },
+    "RecordRevision": {
+      "title": "Record Revision",
+      "description": "Immutable version snapshot for a parent record.",
+      "type": "object",
+      "properties": {
+        "recordId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "module": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "revision": { "type": "integer" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "status": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "body": { "type": "object" },
+        "actorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recordId", "module", "revision", "title", "status", "body", "actorId", "createdAt"]
+    },
+    "PublicAppointment": {
+      "title": "Public Appointment Request",
+      "description": "Appointment and consultation booking submitted by website visitors. Write-once for visitors, readable/managed only by admins.",
+      "type": "object",
+      "properties": {
+        "requestId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "company": { "type": "string", "maxLength": 160 },
+        "service": { "type": "string", "maxLength": 240 },
+        "solution": { "type": "string", "maxLength": 240 },
+        "industry": { "type": "string", "maxLength": 240 },
+        "preferredDate": { "type": "string", "maxLength": 80 },
+        "startsAt": { "type": "string", "maxLength": 80 },
+        "timezone": { "type": "string", "maxLength": 80 },
+        "source": { "type": "string", "maxLength": 120 },
+        "page": { "type": "string", "maxLength": 300 },
+        "reminderConsent": { "type": "boolean" },
+        "marketingConsent": { "type": "boolean" },
+        "notes": { "type": "string", "maxLength": 5000 },
+        "status": { "type": "string", "enum": ["requested", "confirmed", "completed", "cancelled", "no_show"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "requestId",
+        "name",
+        "email",
+        "phone",
+        "company",
+        "service",
+        "solution",
+        "industry",
+        "preferredDate",
+        "startsAt",
+        "timezone",
+        "source",
+        "page",
+        "reminderConsent",
+        "marketingConsent",
+        "notes",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PublicLead": {
+      "title": "Public Lead Capture",
+      "description": "Website enquiry lead captured from public forms. Write-once for visitors, readable/managed only by admins.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "email": { "type": "string", "maxLength": 254 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "company": { "type": "string", "maxLength": 160 },
+        "service": { "type": "string", "maxLength": 240 },
+        "source": { "type": "string", "maxLength": 160 },
+        "page": { "type": "string", "maxLength": 300 },
+        "notes": { "type": "string", "maxLength": 5000 },
+        "formName": { "type": "string", "maxLength": 160 },
+        "payload": { "type": "object" },
+        "status": { "type": "string", "enum": ["new", "contacted", "qualified", "closed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name",
+        "email",
+        "phone",
+        "company",
+        "service",
+        "source",
+        "page",
+        "notes",
+        "formName",
+        "payload",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BlogComment": {
+      "title": "Blog Comment",
+      "description": "Reader comment on a blog article without PII.",
+      "type": "object",
+      "properties": {
+        "postSlug": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "postTitle": { "type": "string", "maxLength": 500 },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "content": { "type": "string", "minLength": 3, "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected", "spam"] },
+        "revision": { "type": "integer" },
+        "requestKey": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "postSlug",
+        "postTitle",
+        "authorId",
+        "authorName",
+        "content",
+        "status",
+        "revision",
+        "requestKey",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GrowthTool": {
+      "title": "Growth Tool Configuration",
+      "description": "Editable configuration and visibility settings for public free growth tools.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "category": { "type": "string", "maxLength": 100 },
+        "hub": { "type": "string", "enum": ["free", "roi", "both"] },
+        "kind": { "type": "string", "maxLength": 60 },
+        "provider": { "type": "string", "maxLength": 60 },
+        "featured": { "type": "boolean" },
+        "enabled": { "type": "boolean" },
+        "visible": { "type": "boolean" },
+        "displayOrder": { "type": "integer" },
+        "methodologyVersion": { "type": "string", "maxLength": 40 },
+        "config": { "type": "object" },
+        "revision": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "description",
+        "category",
+        "hub",
+        "kind",
+        "provider",
+        "featured",
+        "enabled",
+        "visible",
+        "displayOrder",
+        "methodologyVersion",
+        "config",
+        "revision",
+        "updatedAt"
+      ]
+    },
+    "GrowthSubmission": {
+      "title": "Growth Tool Run",
+      "description": "Public growth tool run inputs and result without PII.",
+      "type": "object",
+      "properties": {
+        "requestId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "toolId": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "status": { "type": "string", "enum": ["completed", "failed"] },
+        "inputs": { "type": "object" },
+        "result": { "type": "object" },
+        "errorCode": { "type": "string", "maxLength": 240 },
+        "device": { "type": "string", "enum": ["desktop", "mobile", "tablet"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["requestId", "toolId", "status", "inputs", "result", "errorCode", "device", "createdAt"]
+    },
+    "GrowthLead": {
+      "title": "Growth Tool Lead",
+      "description": "PII-protected follow-up enquiry linked to a Growth Tool submission.",
+      "type": "object",
+      "properties": {
+        "submissionId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "toolId": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "company": { "type": "string", "maxLength": 160 },
+        "message": { "type": "string", "maxLength": 2000 },
+        "deliveryConsent": { "type": "boolean" },
+        "marketingConsent": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["new", "contacted", "qualified", "closed"] },
+        "note": { "type": "string", "maxLength": 4000 },
+        "owner": { "type": "string", "maxLength": 128 },
+        "revision": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "submissionId",
+        "toolId",
+        "name",
+        "email",
+        "phone",
+        "company",
+        "message",
+        "deliveryConsent",
+        "marketingConsent",
+        "status",
+        "note",
+        "owner",
+        "revision",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AuditLog": {
+      "title": "Audit Log Entry",
+      "description": "Immutable admin workspace audit log event.",
+      "type": "object",
+      "properties": {
+        "module": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "action": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "actorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "recordId": { "type": "string", "maxLength": 128 },
+        "details": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["module", "action", "actorId", "recordId", "details", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "Admin Workspace Member",
+      "description": "Authorized admin workspace identity mapped to a verified Firebase UID.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": {
+          "type": "string",
+          "enum": ["super_admin", "content_editor", "marketing_manager", "sales_crm", "hr_recruiter", "analyst_viewer"]
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "AppMeta": {
+      "title": "App Initialization Flag",
+      "description": "Tracks one-time seed completion so explicitly deleted seed records stay permanently deleted.",
+      "type": "object",
+      "properties": {
+        "seeded": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["seeded", "updatedAt"]
+    },
+    "UsernameLookup": {
+      "title": "Username Lookup Mapping",
+      "description": "Maps a unique public username to the user's UID and login email for username/password sign-in without listing permissions.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "User Account Profile",
+      "description": "PII-isolated account profile storing username, displayName, and email for signed-in users across devices.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "username": { "type": "string", "maxLength": 40 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "ConnectionTest": {
+      "title": "Connection Check Document",
+      "description": "Read-only document used at startup to verify Firestore connectivity.",
+      "type": "object",
+      "properties": {
+        "ok": { "type": "boolean" }
+      },
+      "required": ["ok"]
+    }
+  },
+  "firestore": {
+    "/records/{recordId}": {
+      "schema": { "$ref": "#/entities/Record" },
+      "description": "Admin CMS, CRM, Marketing, and Workspace Settings records. Published public CMS items can be read publicly; PII modules and all writes require admin authorization."
+    },
+    "/records/{recordId}/revisions/{revisionId}": {
+      "schema": { "$ref": "#/entities/RecordRevision" },
+      "description": "Version snapshots tied to a parent record in /records/{recordId}."
+    },
+    "/public_appointments/{appointmentId}": {
+      "schema": { "$ref": "#/entities/PublicAppointment" },
+      "description": "Write-once appointment requests created by public website visitors; readable, editable, and deletable only by admins."
+    },
+    "/public_leads/{leadId}": {
+      "schema": { "$ref": "#/entities/PublicLead" },
+      "description": "Write-once enquiry leads created by public website visitors; readable, editable, and deletable only by admins."
+    },
+    "/blog_comments/{commentId}": {
+      "schema": { "$ref": "#/entities/BlogComment" },
+      "description": "Public client and reader blog comments (PII-isolated: stores commenter display name and comment without email/phone). Approved comments are publicly readable; public visitors ('public_visitor') and signed-in users may submit pending comments; admins moderate and permanently delete."
+    },
+    "/growth_tools/{toolId}": {
+      "schema": { "$ref": "#/entities/GrowthTool" },
+      "description": "Free growth tools configuration overrides."
+    },
+    "/growth_submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/GrowthSubmission" },
+      "description": "Non-PII growth tool execution results saved permanently until deleted by admin."
+    },
+    "/growth_leads/{leadId}": {
+      "schema": { "$ref": "#/entities/GrowthLead" },
+      "description": "PII-protected leads captured after a growth tool run; requires existing submissionId; readable/editable/deletable only by admins."
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable admin workspace audit log entries."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Verified admin directory managed by super_admin alongside the bootstrapped admin email."
+    },
+    "/usernames/{username}": {
+      "schema": { "$ref": "#/entities/UsernameLookup" },
+      "description": "Unique lowercase username lookup index for username/password login (get-by-exact-ID only; list disabled)."
+    },
+    "/user_profiles/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only account profile document storing username, display name, and email."
+    },
+    "/app_meta/{metaId}": {
+      "schema": { "$ref": "#/entities/AppMeta" },
+      "description": "One-time initialization flags preventing deleted default items from re-seeding."
+    },
+    "/test/{docId}": {
+      "schema": { "$ref": "#/entities/ConnectionTest" },
+      "description": "Connection health check document at /test/connection."
+    }
+  }
+}

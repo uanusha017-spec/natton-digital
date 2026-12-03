@@ -41,6 +41,7 @@ app.get('/api/health', (_req, res) => {
     service: 'natton-digital-backend',
     aiConfigured: Boolean(apiKey),
     aiKeySource: source || 'none',
+    vercelEnv: process.env.VERCEL_ENV || null,
     timestamp: new Date().toISOString(),
   });
 });
